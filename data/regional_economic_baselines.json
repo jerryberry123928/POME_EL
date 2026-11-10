@@ -1,0 +1,146 @@
+{
+  "clusters": {
+    "vizag": {
+      "state": "Andhra Pradesh",
+      "avg_industrial_land_rate_inr_cr_per_acre": 3.8,
+      "base_ht_power_tariff_inr_kwh": 6.85,
+      "state_power_duty_subsidy_pct": 100.0,
+      "state_power_duty_duration_yrs": 5,
+      "effective_water_tariff_inr_per_kl": 65.0,
+      "cgwb_groundwater_stress_index": 0.62,
+      "grid_carbon_intensity_kgco2_per_kwh": 0.72,
+      "construction_labor_wage_inr_day": 750,
+      "operational_tech_salary_inr_lpa": 8.5,
+      "alternative_land_use": {
+        "it_software_park": {
+          "jobs_per_acre": 280,
+          "avg_annual_wage_bill_cr_per_acre": 22.4,
+          "water_consumption_kl_per_day_per_acre": 18.0,
+          "power_mw_per_acre": 0.25
+        },
+        "electronics_manufacturing": {
+          "jobs_per_acre": 160,
+          "avg_annual_wage_bill_cr_per_acre": 7.2,
+          "water_consumption_kl_per_day_per_acre": 25.0,
+          "power_mw_per_acre": 0.60
+        },
+        "pharmaceutical_formulation": {
+          "jobs_per_acre": 75,
+          "avg_annual_wage_bill_cr_per_acre": 4.5,
+          "water_consumption_kl_per_day_per_acre": 45.0,
+          "power_mw_per_acre": 0.40
+        }
+      }
+    },
+    "mumbai": {
+      "state": "Maharashtra",
+      "avg_industrial_land_rate_inr_cr_per_acre": 18.5,
+      "base_ht_power_tariff_inr_kwh": 8.40,
+      "state_power_duty_subsidy_pct": 50.0,
+      "state_power_duty_duration_yrs": 5,
+      "effective_water_tariff_inr_per_kl": 95.0,
+      "cgwb_groundwater_stress_index": 0.55,
+      "grid_carbon_intensity_kgco2_per_kwh": 0.78,
+      "construction_labor_wage_inr_day": 950,
+      "operational_tech_salary_inr_lpa": 12.0,
+      "alternative_land_use": {
+        "it_software_park": {
+          "jobs_per_acre": 350,
+          "avg_annual_wage_bill_cr_per_acre": 35.0,
+          "water_consumption_kl_per_day_per_acre": 22.0,
+          "power_mw_per_acre": 0.30
+        },
+        "electronics_manufacturing": {
+          "jobs_per_acre": 140,
+          "avg_annual_wage_bill_cr_per_acre": 8.0,
+          "water_consumption_kl_per_day_per_acre": 30.0,
+          "power_mw_per_acre": 0.70
+        },
+        "logistics_warehousing": {
+          "jobs_per_acre": 30,
+          "avg_annual_wage_bill_cr_per_acre": 1.2,
+          "water_consumption_kl_per_day_per_acre": 8.0,
+          "power_mw_per_acre": 0.08
+        }
+      }
+    },
+    "chennai": {
+      "state": "Tamil Nadu",
+      "avg_industrial_land_rate_inr_cr_per_acre": 7.2,
+      "base_ht_power_tariff_inr_kwh": 7.15,
+      "state_power_duty_subsidy_pct": 50.0,
+      "state_power_duty_duration_yrs": 3,
+      "effective_water_tariff_inr_per_kl": 85.0,
+      "cgwb_groundwater_stress_index": 0.82,
+      "grid_carbon_intensity_kgco2_per_kwh": 0.69,
+      "construction_labor_wage_inr_day": 850,
+      "operational_tech_salary_inr_lpa": 9.5,
+      "alternative_land_use": {
+        "it_software_park": {
+          "jobs_per_acre": 300,
+          "avg_annual_wage_bill_cr_per_acre": 27.0,
+          "water_consumption_kl_per_day_per_acre": 20.0,
+          "power_mw_per_acre": 0.28
+        },
+        "electronics_manufacturing": {
+          "jobs_per_acre": 220,
+          "avg_annual_wage_bill_cr_per_acre": 11.0,
+          "water_consumption_kl_per_day_per_acre": 28.0,
+          "power_mw_per_acre": 0.65
+        }
+      }
+    },
+    "hyderabad": {
+      "state": "Telangana",
+      "avg_industrial_land_rate_inr_cr_per_acre": 5.5,
+      "base_ht_power_tariff_inr_kwh": 7.30,
+      "state_power_duty_subsidy_pct": 60.0,
+      "state_power_duty_duration_yrs": 5,
+      "effective_water_tariff_inr_per_kl": 75.0,
+      "cgwb_groundwater_stress_index": 0.78,
+      "grid_carbon_intensity_kgco2_per_kwh": 0.74,
+      "construction_labor_wage_inr_day": 800,
+      "operational_tech_salary_inr_lpa": 10.0,
+      "alternative_land_use": {
+        "it_software_park": {
+          "jobs_per_acre": 320,
+          "avg_annual_wage_bill_cr_per_acre": 28.8,
+          "water_consumption_kl_per_day_per_acre": 19.0,
+          "power_mw_per_acre": 0.26
+        },
+        "pharmaceutical_formulation": {
+          "jobs_per_acre": 90,
+          "avg_annual_wage_bill_cr_per_acre": 5.4,
+          "water_consumption_kl_per_day_per_acre": 50.0,
+          "power_mw_per_acre": 0.45
+        }
+      }
+    },
+    "noida": {
+      "state": "Uttar Pradesh",
+      "avg_industrial_land_rate_inr_cr_per_acre": 6.8,
+      "base_ht_power_tariff_inr_kwh": 7.60,
+      "state_power_duty_subsidy_pct": 80.0,
+      "state_power_duty_duration_yrs": 5,
+      "effective_water_tariff_inr_per_kl": 70.0,
+      "cgwb_groundwater_stress_index": 0.88,
+      "grid_carbon_intensity_kgco2_per_kwh": 0.82,
+      "construction_labor_wage_inr_day": 780,
+      "operational_tech_salary_inr_lpa": 9.2,
+      "alternative_land_use": {
+        "it_software_park": {
+          "jobs_per_acre": 260,
+          "avg_annual_wage_bill_cr_per_acre": 20.8,
+          "water_consumption_kl_per_day_per_acre": 17.0,
+          "power_mw_per_acre": 0.24
+        },
+        "electronics_manufacturing": {
+          "jobs_per_acre": 190,
+          "avg_annual_wage_bill_cr_per_acre": 9.5,
+          "water_consumption_kl_per_day_per_acre": 22.0,
+          "power_mw_per_acre": 0.55
+        }
+      }
+    }
+  }
+}

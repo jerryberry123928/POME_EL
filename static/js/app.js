@@ -72,33 +72,47 @@ async function loadSummaryStats() {
 }
 
 async function loadCoreDatasets() {
+  // 1. Immediately hydrate from embedded data bundle so the page NEVER renders blank
+  if (window.EMBEDDED_DATA) {
+    AppState.clusters = window.EMBEDDED_DATA.clusters || [];
+    AppState.facilities = window.EMBEDDED_DATA.facilities || [];
+    AppState.news = window.EMBEDDED_DATA.news || [];
+    AppState.baselines = window.EMBEDDED_DATA.baselines || {};
+    updateMastheadStats();
+  }
+
+  // 2. Try fetching dynamic API in background
   try {
     const [cRes, fRes, bRes] = await Promise.all([
       fetch('/api/clusters'),
       fetch('/api/facilities'),
       fetch('/api/baselines')
     ]);
-    AppState.clusters = await cRes.json();
-    AppState.facilities = await fRes.json();
-    AppState.baselines = await bRes.json();
-
-    // Ensure masthead census numbers are always populated from clusters.json even before server restart
-    const totOpDcs = AppState.clusters.reduce((a, c) => a + (c.operational_dc_count || 0), 0);
-    const totUpDcs = AppState.clusters.reduce((a, c) => a + (c.upcoming_dc_count || 0), 0);
-    const totOpMw = AppState.clusters.reduce((a, c) => a + (c.operational_mw || 0), 0);
-    const totPipeMw = AppState.clusters.reduce((a, c) => a + (c.pipeline_mw || 0), 0);
-    const totCapMw = AppState.clusters.reduce((a, c) => a + (c.total_capacity_mw || 0), 0);
-    const totCapex = AppState.facilities.reduce((a, f) => a + (f.announced_investment_inr_cr || 0), 0);
-
-    document.getElementById('stat-op-dcs').innerText = `${totOpDcs} Facilities`;
-    document.getElementById('stat-op-mw').innerText = `${totOpMw.toLocaleString()} MW Active Load`;
-    document.getElementById('stat-up-dcs').innerText = `${totUpDcs} Projects`;
-    document.getElementById('stat-up-mw').innerText = `${totPipeMw.toLocaleString()} MW Pipeline`;
-    document.getElementById('stat-tot-mw').innerText = `${totCapMw.toLocaleString()} MW`;
-    document.getElementById('stat-tot-capex').innerText = `₹${totCapex.toLocaleString()} Cr`;
+    if (cRes.ok && fRes.ok && bRes.ok) {
+      AppState.clusters = await cRes.json();
+      AppState.facilities = await fRes.json();
+      AppState.baselines = await bRes.json();
+      updateMastheadStats();
+    }
   } catch (e) {
-    console.error('Core dataset load error:', e);
+    console.log('Using resilient embedded data bundle:', e);
   }
+}
+
+function updateMastheadStats() {
+  const totOpDcs = AppState.clusters.reduce((a, c) => a + (c.operational_dc_count || 0), 0);
+  const totUpDcs = AppState.clusters.reduce((a, c) => a + (c.upcoming_dc_count || 0), 0);
+  const totOpMw = AppState.clusters.reduce((a, c) => a + (c.operational_mw || 0), 0);
+  const totPipeMw = AppState.clusters.reduce((a, c) => a + (c.pipeline_mw || 0), 0);
+  const totCapMw = AppState.clusters.reduce((a, c) => a + (c.total_capacity_mw || 0), 0);
+  const totCapex = AppState.facilities.reduce((a, f) => a + (f.announced_investment_inr_cr || 0), 0);
+
+  if (document.getElementById('stat-op-dcs')) document.getElementById('stat-op-dcs').innerText = `${totOpDcs} Facilities`;
+  if (document.getElementById('stat-op-mw')) document.getElementById('stat-op-mw').innerText = `${totOpMw.toLocaleString()} MW Active Load`;
+  if (document.getElementById('stat-up-dcs')) document.getElementById('stat-up-dcs').innerText = `${totUpDcs} Projects`;
+  if (document.getElementById('stat-up-mw')) document.getElementById('stat-up-mw').innerText = `${totPipeMw.toLocaleString()} MW Pipeline`;
+  if (document.getElementById('stat-tot-mw')) document.getElementById('stat-tot-mw').innerText = `${totCapMw.toLocaleString()} MW`;
+  if (document.getElementById('stat-tot-capex')) document.getElementById('stat-tot-capex').innerText = `₹${totCapex.toLocaleString()} Cr`;
 }
 
 function renderClusterSelectorBar() {

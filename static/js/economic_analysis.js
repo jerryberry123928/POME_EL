@@ -124,23 +124,32 @@ window.EconomicController = {
     const pSub = parseFloat(document.getElementById('opp-subsidy-power')?.value || 100);
     const sSub = parseFloat(document.getElementById('opp-stamp-duty')?.value || 100);
 
+    let d = null;
+    const payload = {
+      cluster_id: clusterId,
+      land_acres: land,
+      it_capacity_mw: mw,
+      subsidy_power_waive_pct: pSub,
+      stamp_duty_exemption_pct: sSub
+    };
+
     try {
       const res = await fetch('/api/optimize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cluster_id: clusterId,
-          land_acres: land,
-          it_capacity_mw: mw,
-          subsidy_power_waive_pct: pSub,
-          stamp_duty_exemption_pct: sSub
-        })
+        body: JSON.stringify(payload)
       });
-      if (!res.ok) return;
-      const d = await res.json();
-      this.renderOpportunityCost(d);
+      if (res.ok) d = await res.json();
     } catch (e) {
-      console.error('Opportunity Cost error:', e);
+      console.log('Using client opportunity optimizer fallback:', e);
+    }
+
+    if (!d && window.ClientEngine) {
+      d = window.ClientEngine.optimize(payload);
+    }
+
+    if (d) {
+      this.renderOpportunityCost(d);
     }
   },
 
@@ -242,23 +251,32 @@ window.EconomicController = {
     const yrs = parseInt(document.getElementById('macro-subsidy-years')?.value || 5);
     const disc = parseFloat(document.getElementById('macro-discount-rate')?.value || 8);
 
+    let d = null;
+    const payload = {
+      it_capacity_mw: mw,
+      announced_capex_cr: capex,
+      subsidy_power_waive_pct: pSub,
+      subsidy_duration_yrs: yrs,
+      discount_rate_pct: disc
+    };
+
     try {
       const res = await fetch('/api/simulate-macro', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          it_capacity_mw: mw,
-          announced_capex_cr: capex,
-          subsidy_power_waive_pct: pSub,
-          subsidy_duration_yrs: yrs,
-          discount_rate_pct: disc
-        })
+        body: JSON.stringify(payload)
       });
-      if (!res.ok) return;
-      const d = await res.json();
-      this.renderMacroResults(d);
+      if (res.ok) d = await res.json();
     } catch (e) {
-      console.error('Macro simulation error:', e);
+      console.log('Using client macro simulator fallback:', e);
+    }
+
+    if (!d && window.ClientEngine) {
+      d = window.ClientEngine.simulateMacro(payload);
+    }
+
+    if (d) {
+      this.renderMacroResults(d);
     }
   },
 

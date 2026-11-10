@@ -139,25 +139,33 @@ window.MLController = {
     const green = parseFloat(document.getElementById('ml-green-power')?.value || 50);
     const land = parseFloat(document.getElementById('ml-land-acres')?.value || 50);
 
+    let d = null;
+    const payload = {
+      it_capacity_mw: itMw,
+      tier: tier,
+      cooling_type: cooling,
+      climate_zone: climate,
+      green_power_pct: green,
+      land_acres: land
+    };
+
     try {
       const res = await fetch('/api/predict', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          it_capacity_mw: itMw,
-          tier: tier,
-          cooling_type: cooling,
-          climate_zone: climate,
-          green_power_pct: green,
-          land_acres: land
-        })
+        body: JSON.stringify(payload)
       });
-
-      if (!res.ok) return;
-      const d = await res.json();
-      this.renderPredictionOutput(d);
+      if (res.ok) d = await res.json();
     } catch (err) {
-      console.error('ML Prediction Error:', err);
+      console.log('Using client ML engine fallback:', err);
+    }
+
+    if (!d && window.ClientEngine) {
+      d = window.ClientEngine.predict(payload);
+    }
+
+    if (d) {
+      this.renderPredictionOutput(d);
     }
   },
 

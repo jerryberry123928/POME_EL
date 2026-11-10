@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>India Data Centre Economic & Resource Observatory | POME Research Platform</title>
+  
+  <!-- Editorial Typography: Newsreader (Serif), Inter (Sans), IBM Plex Mono (Tabular Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet GIS CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  
+  <!-- Observatory Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Editorial Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-top">
+        <div class="masthead-title-block">
+          <div class="kicker">Principles of Management &amp; Economics &bull; Infrastructure &amp; Public Policy Observatory</div>
+          <h1>India Data Centre Economic, Land &amp; Resource Monitor</h1>
+          <div class="subtitle">Empirical tracking of operational facilities, upcoming project proposals, resource consumption (power &amp; water), land opportunity costs, and state fiscal subsidies.</div>
+        </div>
+
+        <!-- National Census Summary Strip -->
+        <div class="national-strip">
+          <div class="strip-metric">
+            <div class="strip-metric-label">Operational DCs</div>
+            <div class="strip-metric-val" id="stat-op-dcs" style="color: var(--accent-forest);">162 Facilities</div>
+            <div class="strip-metric-sub" id="stat-op-mw">1,550 MW Active Load</div>
+          </div>
+          <div class="strip-metric">
+            <div class="strip-metric-label">Upcoming / Under Build</div>
+            <div class="strip-metric-val" id="stat-up-dcs" style="color: var(--accent-ochre);">81 Projects</div>
+            <div class="strip-metric-sub" id="stat-up-mw">2,120 MW Pipeline</div>
+          </div>
+          <div class="strip-metric">
+            <div class="strip-metric-label">Total National Capacity</div>
+            <div class="strip-metric-val" id="stat-tot-mw">3,670 MW</div>
+            <div class="strip-metric-sub">Across 8 Major Clusters</div>
+          </div>
+          <div class="strip-metric">
+            <div class="strip-metric-label">Tracked CapEx Proposals</div>
+            <div class="strip-metric-val" id="stat-tot-capex">₹74,634 Cr</div>
+            <div class="strip-metric-sub">12 Flagship Filings Modeled</div>
+          </div>
+          <div class="strip-metric">
+            <div class="strip-metric-label">Primary Data Sources</div>
+            <div style="margin-top: 3px; display: flex; gap: 6px; font-family: var(--font-mono); font-size: 0.72rem;">
+              <a href="https://parivesh.nic.in/" target="_blank" rel="noopener">MoEFCC ↗</a>
+              <a href="https://cea.nic.in/" target="_blank" rel="noopener">CEA ↗</a>
+              <a href="https://cgwb.gov.in/" target="_blank" rel="noopener">CGWB ↗</a>
+            </div>
+            <div class="strip-metric-sub">Gov.in &amp; Live News RSS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary Navigation -->
+  <nav class="primary-nav">
+    <div class="nav-inner">
+      <button class="nav-tab active" data-view="atlas">
+        <span class="nav-num">01</span> Regional Atlas, Operational Census &amp; Cluster News
+      </button>
+      <button class="nav-tab" data-view="ml">
+        <span class="nav-num">02</span> ML Resource &amp; CapEx Predictor (1-Click Proposals)
+      </button>
+      <button class="nav-tab" data-view="opportunity">
+        <span class="nav-num">03</span> Land &amp; Resource Opportunity Cost Simulator
+      </button>
+      <button class="nav-tab" data-view="macro">
+        <span class="nav-num">04</span> Government Subsidy &amp; Taxpayer ROI Tracker
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- ====================================================================
+         VIEW 01: REGIONAL ATLAS, OPERATIONAL CENSUS & INTEGRATED CLUSTER NEWS
+         ==================================================================== -->
+    <section id="view-atlas" class="view-section active">
+      
+      <!-- Quick Cluster Selector Bar -->
+      <div class="cluster-selector-bar">
+        <span class="cluster-bar-label">Select Cluster to Inspect DCs &amp; News:</span>
+        <div id="cluster-chip-container" style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <div class="atlas-grid">
+        <!-- Left Column: Interactive Map + Facilities Table -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <div class="sheet-box">
+            <div class="sheet-header">
+              <div>
+                <div class="sheet-title">Geospatial Distribution of Data Centre Clusters &amp; Campuses</div>
+                <div class="sheet-subtitle">Click any cluster circle or project marker to load its operational census, verified government links, and local news feed on the right.</div>
+              </div>
+            </div>
+            <div class="map-toolbar">
+              <div class="btn-group">
+                <button class="btn-toggle active" data-map-layer="all">Show All (Hubs + Campuses)</button>
+                <button class="btn-toggle" data-map-layer="clusters">Cluster Totals Only</button>
+                <button class="btn-toggle" data-map-layer="facilities">Individual Campuses Only</button>
+              </div>
+              <div class="btn-group">
+                <button class="btn-toggle active" data-basemap="esri">Esri Street Map (No Key)</button>
+                <button class="btn-toggle" data-basemap="osm">OpenStreetMap</button>
+                <button class="btn-toggle" data-basemap="topo">Topographic</button>
+              </div>
+            </div>
+            <div id="map-canvas"></div>
+            <div style="padding: 0.6rem 1rem; border-top: 1px solid var(--border-light); font-size: 0.74rem; color: var(--ink-muted); display: flex; justify-content: space-between; flex-wrap: wrap;">
+              <span><strong>Legend:</strong> <span style="color: var(--brand-navy);">&#9679;</span> Regional Cluster Hub &nbsp;|&nbsp; <span style="color: var(--accent-forest);">&#9679;</span> Operational Campus &nbsp;|&nbsp; <span style="color: var(--accent-ochre);">&#9679;</span> Upcoming / Under Construction</span>
+              <span>Zero API Key Required &bull; Built-in India State Boundaries Included</span>
+            </div>
+          </div>
+
+          <!-- Facilities in Selected Cluster -->
+          <div class="sheet-box">
+            <div class="sheet-header">
+              <div>
+                <div class="sheet-title" id="facilities-table-title">Tracked Hyperscale Facilities &amp; Public Proposals</div>
+                <div class="sheet-subtitle">Click "1-Click Resource Model" on any facility to immediately compute its annual power, water, CapEx, and job numbers.</div>
+              </div>
+            </div>
+            <div class="data-table-wrap" style="border: none;">
+              <table class="editorial-table">
+                <thead>
+                  <tr>
+                    <th>Facility &amp; Operator</th>
+                    <th>Status</th>
+                    <th>IT Load &amp; Land</th>
+                    <th>CapEx &amp; Cooling</th>
+                    <th>Source &amp; Action</th>
+                  </tr>
+                </thead>
+                <tbody id="atlas-facilities-tbody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Selected Cluster Dossier + Integrated Cluster News -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          
+          <!-- Cluster Census & Government Sources Panel -->
+          <div class="sheet-box" id="cluster-dossier-box">
+            <!-- Populated dynamically when clicking a cluster -->
+          </div>
+
+          <!-- Integrated News & Regulatory Feed for Selected Cluster -->
+          <div class="sheet-box">
+            <div class="sheet-header">
+              <div>
+                <div class="sheet-title" id="cluster-news-heading">Verified News, Regulatory Filings &amp; Live RSS Feed</div>
+                <div class="sheet-subtitle">Showing verified news coverage and official government portal links for the selected cluster.</div>
+              </div>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <select id="news-category-select" class="input-select" style="width: auto; padding: 0.3rem 0.5rem; font-size: 0.75rem;">
+                  <option value="all">All Topics</option>
+                  <option value="Construction & Investment">Investments &amp; Deals</option>
+                  <option value="Resource & Environmental">Water &amp; Power Scrutiny</option>
+                  <option value="Policy & Incentives">State Subsidies &amp; Policy</option>
+                  <option value="Live Breaking News">Live Google News RSS</option>
+                </select>
+              </div>
+            </div>
+            <div class="dossier-body">
+              <div style="margin-bottom: 0.85rem; display: flex; gap: 0.5rem;">
+                <input type="text" id="news-search-box" class="input-text" placeholder="Filter articles by keyword (e.g., Adani, Google, water, Yotta, CtrlS)..." />
+                <button class="btn-outline" onclick="window.NewsController.resetFilters()">Reset</button>
+              </div>
+              <div id="integrated-news-container" class="cluster-news-list">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         VIEW 02: ML RESOURCE & CAPEX PREDICTOR (WITH 1-CLICK PROJECT PRESETS)
+         ==================================================================== -->
+    <section id="view-ml" class="view-section">
+      
+      <!-- 1-Click Project Proposal Selector Banner -->
+      <div class="preset-selector-banner">
+        <div class="preset-banner-header">
+          <div>
+            <div class="preset-banner-title">1-Click Project Proposal &amp; Operational Facility Auto-Calculator</div>
+            <div style="font-size: 0.82rem; color: var(--ink-secondary);">Select any upcoming proposal or operational data centre below to automatically load its real specifications and compute annual electricity, water, CapEx, OpEx, and job numbers in one click.</div>
+          </div>
+          <span class="tag tag-navy">12 Public Proposals &amp; Baselines Loaded</span>
+        </div>
+
+        <div class="preset-controls-row">
+          <div>
+            <label style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 4px;">Dropdown: Choose Upcoming Proposal or Existing DC</label>
+            <select id="ml-project-preset-select" class="input-select" style="font-weight: 600; border-color: var(--brand-navy);">
+              <!-- Populated dynamically with Optgroups: Upcoming Proposals vs Operational DCs -->
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 4px;">Quick 1-Click Flagship Proposals:</label>
+            <div class="preset-quick-buttons" id="ml-quick-preset-btns">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Project Verification Banner -->
+        <div id="ml-selected-project-meta" style="margin-top: 0.9rem; padding-top: 0.85rem; border-top: 1px solid var(--border-light); font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="model-grid">
+        <!-- Left: Engineering Parameters (Auto-filled by preset, or manually adjustable) -->
+        <div class="sheet-box">
+          <div class="sheet-header">
+            <div>
+              <div class="sheet-title">Engineering &amp; Siting Parameters</div>
+              <div class="sheet-subtitle">Auto-filled from selected project, or adjust sliders for custom "what-if" tests.</div>
+            </div>
+          </div>
+          <div class="dossier-body">
+            <div class="control-group">
+              <div class="control-label">
+                <span>IT Server Load Capacity</span>
+                <span class="control-val" id="ml-it-mw-val">200 MW</span>
+              </div>
+              <input type="range" id="ml-it-mw" class="input-range" min="5" max="300" step="5" value="200" />
+              <div style="font-size: 0.72rem; color: var(--ink-muted); margin-top: 2px;">Range: 5 MW (Edge DC) to 300 MW (Hyperscale AI Campus)</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Uptime Redundancy Tier</span></div>
+              <select id="ml-tier-select" class="input-select">
+                <option value="Tier IV">Tier IV (2N+1 Fault Tolerant &bull; ~1.25x CapEx)</option>
+                <option value="Tier III" selected>Tier III (N+1 Concurrently Maintainable &bull; Standard)</option>
+                <option value="Tier II">Tier II (Redundant Components &bull; 0.88x CapEx)</option>
+                <option value="Tier I">Tier I (Basic Capacity &bull; 0.75x CapEx)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Thermal Cooling System</span></div>
+              <select id="ml-cooling-select" class="input-select">
+                <option value="evaporative">Water-Cooled Evaporative Towers (High Water, Lower Power)</option>
+                <option value="air_cooled" selected>Closed-Loop Dry Air-Cooled Chillers (Low Water, Higher Power)</option>
+                <option value="liquid_direct_chip">Direct-to-Chip Liquid Cooling (AI GPU Racks)</option>
+                <option value="immersion">Dielectric Liquid Immersion Cooling (Ultra-Low PUE)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Regional Climate Zone</span></div>
+              <select id="ml-climate-select" class="input-select">
+                <option value="coastal_humid" selected>Coastal Humid (Visakhapatnam, Mumbai, Chennai)</option>
+                <option value="inland_semi_arid">Inland Semi-Arid (Hyderabad, Bengaluru)</option>
+                <option value="composite_extreme">Composite Extreme (Greater Noida / Delhi-NCR)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Renewable Energy PPA Share</span>
+                <span class="control-val" id="ml-green-power-val">65%</span>
+              </div>
+              <input type="range" id="ml-green-power" class="input-range" min="0" max="100" step="5" value="65" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Campus Land Area (Acres)</span>
+                <span class="control-val" id="ml-land-acres-val">130 Acres</span>
+              </div>
+              <input type="number" id="ml-land-acres" class="input-text" value="130" min="1" max="500" step="0.5" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Computed Annual Resource Consumption & CapEx/OpEx -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          
+          <div class="sheet-box">
+            <div class="sheet-header">
+              <div>
+                <div class="sheet-title">Predicted Annual Resource Footprint &amp; Citizen Equivalents</div>
+                <div class="sheet-subtitle">Calibrated on Central Electricity Authority (CEA), MoEFCC EIA norms, and Uptime Institute benchmarks.</div>
+              </div>
+              <div style="font-family: var(--font-mono); font-size: 0.72rem;">
+                <a href="https://cea.nic.in/" target="_blank" rel="noopener">CEA Benchmark ↗</a> &nbsp;|&nbsp;
+                <a href="https://parivesh.nic.in/" target="_blank" rel="noopener">MoEFCC Norms ↗</a>
+              </div>
+            </div>
+            <div class="dossier-body">
+              <div class="kpi-row-4">
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Annual Electricity Used</div>
+                  <div class="kpi-cell-val" id="res-annual-energy">-- GWh/yr</div>
+                  <div class="kpi-cell-note" id="res-homes-powered">Equals -- Indian homes</div>
+                </div>
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Peak Grid Substation Draw</div>
+                  <div class="kpi-cell-val" id="res-facility-peak">-- MW</div>
+                  <div class="kpi-cell-note" id="res-substation-mva">Substation: -- MVA (PUE: <span id="res-pue">--</span>)</div>
+                </div>
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Cooling Water Consumed</div>
+                  <div class="kpi-cell-val" id="res-daily-water">-- kL/day</div>
+                  <div class="kpi-cell-note" id="res-annual-water">-- Million Litres/yr (<span id="res-household-water">--</span> families)</div>
+                </div>
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Permanent Jobs vs Construction</div>
+                  <div class="kpi-cell-val" id="res-permanent-jobs">-- Jobs</div>
+                  <div class="kpi-cell-note" id="res-jobs-per-mw">-- Jobs/MW (<span id="res-construction-jobs">--</span> temp build jobs)</div>
+                </div>
+              </div>
+
+              <!-- CapEx & OpEx Breakdowns Side-by-Side -->
+              <div class="comparison-bars-grid" style="margin-top: 1.25rem; margin-bottom: 0;">
+                <div style="border: 1px solid var(--border-light); padding: 1rem; background: var(--bg-page);">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem;">
+                    <strong style="font-family: var(--font-serif); font-size: 0.98rem;">Building &amp; Electrical CapEx Breakdown</strong>
+                    <span style="font-family: var(--font-mono); font-weight: 700; color: var(--brand-navy);" id="res-infra-capex">₹-- Cr</span>
+                  </div>
+                  <div id="ml-capex-breakdown"></div>
+                </div>
+
+                <div style="border: 1px solid var(--border-light); padding: 1rem; background: var(--bg-page);">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem;">
+                    <strong style="font-family: var(--font-serif); font-size: 0.98rem;">Annual Running Cost (OpEx) Breakdown</strong>
+                    <span style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-ochre);" id="res-annual-opex">₹-- Cr/yr</span>
+                  </div>
+                  <div id="ml-opex-breakdown"></div>
+                </div>
+              </div>
+
+              <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+                <button id="ml-transfer-opp-btn" class="btn-action">
+                  Evaluate Land Opportunity Cost for This Project &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         VIEW 03: SPATIAL OPPORTUNITY COST ("WHAT ELSE COULD THIS LAND DO?")
+         ==================================================================== -->
+    <section id="view-opportunity" class="view-section">
+      
+      <!-- 1-Click Project Selector for Opportunity Cost -->
+      <div class="preset-selector-banner">
+        <div class="preset-banner-header">
+          <div>
+            <div class="preset-banner-title">Land &amp; Resource Opportunity Cost: What Else Could Public Land &amp; Power Support?</div>
+            <div style="font-size: 0.82rem; color: var(--ink-secondary);">In economics, <strong>Opportunity Cost</strong> is what society gives up when scarce public land, electricity, and water are allocated to one project instead of alternatives like an IT Software Park, Electronics Factory, or Pharma Plant.</div>
+          </div>
+          <div style="min-width: 320px;">
+            <label style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 3px;">1-Click Load Real Project Land Parcel:</label>
+            <select id="opp-project-preset-select" class="input-select" style="font-weight: 600; border-color: var(--brand-navy);">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plain-English Citizen Verdict Box -->
+      <div class="verdict-callout">
+        <h4>Plain-English Economic Takeaway (The Data Centre Employment Paradox)</h4>
+        <p id="opp-takeaway-banner">Loading comparative analysis...</p>
+      </div>
+
+      <div class="model-grid">
+        <!-- Left Controls -->
+        <div class="sheet-box">
+          <div class="sheet-header">
+            <div>
+              <div class="sheet-title">Parcel &amp; Concession Controls</div>
+              <div class="sheet-subtitle">Adjust land acreage, IT capacity, or state tax concessions.</div>
+            </div>
+          </div>
+          <div class="dossier-body">
+            <div class="control-group">
+              <div class="control-label"><span>Regional Hub</span></div>
+              <select id="opp-cluster-select" class="input-select">
+                <option value="vizag" selected>Visakhapatnam (Andhra Pradesh)</option>
+                <option value="mumbai">Mumbai / Navi Mumbai (Maharashtra)</option>
+                <option value="chennai">Chennai (Tamil Nadu)</option>
+                <option value="hyderabad">Hyderabad (Telangana)</option>
+                <option value="noida">Greater Noida (Uttar Pradesh)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Public / Industrial Land Allocated</span>
+                <span class="control-val" id="opp-land-val">130 Acres</span>
+              </div>
+              <input type="range" id="opp-land-acres" class="input-range" min="5" max="200" step="5" value="130" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Data Centre IT Load</span>
+                <span class="control-val" id="opp-mw-val">200 MW</span>
+              </div>
+              <input type="range" id="opp-it-mw" class="input-range" min="10" max="300" step="10" value="200" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Electricity Duty Waiver</span>
+                <span class="control-val" id="opp-power-val">100% Waiver</span>
+              </div>
+              <input type="range" id="opp-subsidy-power" class="input-range" min="0" max="100" step="10" value="100" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Stamp Duty Exemption on Land</span>
+                <span class="control-val" id="opp-stamp-val">100% Rebate</span>
+              </div>
+              <input type="range" id="opp-stamp-duty" class="input-range" min="0" max="100" step="10" value="100" />
+            </div>
+
+            <div style="font-size: 0.75rem; color: var(--ink-muted); padding-top: 0.5rem;">
+              <strong>Baseline Sources:</strong><br/>
+              &bull; <a href="https://cgwb.gov.in/" target="_blank" rel="noopener">CGWB Groundwater Vulnerability Index ↗</a><br/>
+              &bull; <a href="https://cea.nic.in/" target="_blank" rel="noopener">CEA Industrial Power Load Profiles ↗</a><br/>
+              &bull; <a href="https://apitedm.ap.gov.in/" target="_blank" rel="noopener">State Industrial Land Allotment Norms ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Visual Comparisons & Table -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          
+          <!-- 4 Key Trade-off Metrics -->
+          <div class="sheet-box">
+            <div class="sheet-header">
+              <div>
+                <div class="sheet-title">Side-by-Side Visual Trade-Offs on the Same Land Parcel</div>
+                <div class="sheet-subtitle">Comparing what happens when the exact same acreage is given to a Data Centre vs Alternative Industries.</div>
+              </div>
+            </div>
+            <div class="dossier-body">
+              <div class="kpi-row-4">
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Subsidy Cost per DC Job</div>
+                  <div class="kpi-cell-val" id="res-opp-cost-per-job" style="color: var(--accent-crimson);">--</div>
+                  <div class="kpi-cell-note">Taxpayer subsidy per permanent job</div>
+                </div>
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">5-Year Tax Concessions</div>
+                  <div class="kpi-cell-val" id="res-opp-total-subsidies">--</div>
+                  <div class="kpi-cell-note">Stamp duty + power duty waived</div>
+                </div>
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Local Resource Strain</div>
+                  <div class="kpi-cell-val" id="res-opp-strain">-- / 100</div>
+                  <div class="kpi-cell-note">Combined power &amp; water stress</div>
+                </div>
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Groundwater Risk Score</div>
+                  <div class="kpi-cell-val" id="res-opp-water-strain">-- / 100</div>
+                  <div class="kpi-cell-note">CGWB aquifer depletion risk</div>
+                </div>
+              </div>
+
+              <!-- Visual Bar Comparisons: Jobs vs Power -->
+              <div class="comparison-bars-grid" id="opp-visual-bars-container" style="margin-top: 1rem; margin-bottom: 0;">
+                <!-- Populated dynamically by economic_analysis.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Comparative Table -->
+          <div class="sheet-box">
+            <div class="sheet-header">
+              <div class="sheet-title">Detailed Land-Use Comparison Table (Same Acreage)</div>
+            </div>
+            <div class="data-table-wrap" style="border: none;">
+              <table class="editorial-table">
+                <thead>
+                  <tr>
+                    <th>If Land is Allocated To</th>
+                    <th>Capital Invested (CapEx)</th>
+                    <th>Permanent Jobs Created</th>
+                    <th>Jobs per Acre</th>
+                    <th>Annual Local Wages Paid</th>
+                    <th>Electricity Needed</th>
+                    <th>Water Needed</th>
+                  </tr>
+                </thead>
+                <tbody id="opp-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         VIEW 04: GOVERNMENT SUBSIDY & TAXPAYER ROI TRACKER
+         ==================================================================== -->
+    <section id="view-macro" class="view-section">
+      
+      <!-- 1-Click Project Selector for Fiscal ROI -->
+      <div class="preset-selector-banner">
+        <div class="preset-banner-header">
+          <div>
+            <div class="preset-banner-title">Government Subsidy &amp; Taxpayer Return-on-Investment (ROI) Simulator</div>
+            <div style="font-size: 0.82rem; color: var(--ink-secondary);">State governments give crores in subsidies (free land registration, cheap electricity, dedicated substations) to attract data centres. This model tracks <strong>when and if taxpayers earn their money back</strong> through construction GST and operational taxes, and how much investment leaks abroad via imported servers.</div>
+          </div>
+          <div style="min-width: 320px;">
+            <label style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 3px;">1-Click Load Real Project Investment:</label>
+            <select id="macro-project-preset-select" class="input-select" style="font-weight: 600; border-color: var(--brand-navy);">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plain-English Taxpayer Verdict Callout -->
+      <div class="verdict-callout" id="macro-verdict-box">
+        <h4 id="macro-verdict-heading">Evaluating Taxpayer Return...</h4>
+        <p id="macro-verdict-text">Calculating 15-year state tax inflows vs subsidy outflows...</p>
+      </div>
+
+      <div class="model-grid">
+        <!-- Left Controls -->
+        <div class="sheet-box">
+          <div class="sheet-header">
+            <div>
+              <div class="sheet-title">Investment &amp; Subsidy Policy Terms</div>
+              <div class="sheet-subtitle">Test how changing subsidy duration affects taxpayer break-even.</div>
+            </div>
+          </div>
+          <div class="dossier-body">
+            <div class="control-group">
+              <div class="control-label">
+                <span>Facility IT Capacity</span>
+                <span class="control-val" id="macro-mw-val">200 MW</span>
+              </div>
+              <input type="range" id="macro-it-mw" class="input-range" min="20" max="300" step="10" value="200" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Total Announced Investment (CapEx)</span>
+                <span class="control-val" id="macro-capex-val">₹14,634 Cr</span>
+              </div>
+              <input type="range" id="macro-capex" class="input-range" min="1000" max="25000" step="250" value="14634" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Power Duty Subsidy Waiver %</span>
+                <span class="control-val" id="macro-power-val">100%</span>
+              </div>
+              <input type="range" id="macro-subsidy-power" class="input-range" min="0" max="100" step="10" value="100" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Years of Tax Holiday / Subsidy</span>
+                <span class="control-val" id="macro-years-val">5 Years</span>
+              </div>
+              <input type="range" id="macro-subsidy-years" class="input-range" min="1" max="12" step="1" value="5" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Social Discount Rate (Inflation/Cost of Capital)</span>
+                <span class="control-val" id="macro-discount-val">8%</span>
+              </div>
+              <input type="range" id="macro-discount-rate" class="input-range" min="4" max="14" step="0.5" value="8" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Taxpayer Balance Sheet & Cashflow -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          
+          <div class="sheet-box">
+            <div class="sheet-header">
+              <div>
+                <div class="sheet-title">15-Year Taxpayer Balance Sheet &amp; Local vs Imported CapEx Split</div>
+                <div class="sheet-subtitle">Separating domestic construction economic boost from imported server/GPU hardware leakage.</div>
+              </div>
+            </div>
+            <div class="dossier-body">
+              <div class="kpi-row-4">
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Total State Subsidies Given</div>
+                  <div class="kpi-cell-val" id="res-macro-subsidies" style="color: var(--accent-crimson);">--</div>
+                  <div class="kpi-cell-note">Foregone stamp &amp; power taxes</div>
+                </div>
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Total State Taxes Collected</div>
+                  <div class="kpi-cell-val" id="res-macro-revenues" style="color: var(--accent-forest);">--</div>
+                  <div class="kpi-cell-note">15-Yr SGST, power &amp; property tax</div>
+                </div>
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Net Taxpayer Present Value</div>
+                  <div class="kpi-cell-val" id="res-macro-npv">--</div>
+                  <div class="kpi-cell-note">BCR: <strong id="res-macro-bcr">--</strong> (&gt;1.0 = Profit)</div>
+                </div>
+                <div class="kpi-cell">
+                  <div class="kpi-cell-label">Taxpayer Break-Even Year</div>
+                  <div class="kpi-cell-val" id="res-macro-breakeven">--</div>
+                  <div class="kpi-cell-note">Year state recovers subsidy cost</div>
+                </div>
+              </div>
+
+              <!-- Where Does the Announced Investment Go? (Local vs Imported Bar) -->
+              <div style="border: 1px solid var(--border-light); background: var(--bg-page); padding: 1rem; margin-top: 1rem;">
+                <div style="font-family: var(--font-serif); font-weight: 700; font-size: 0.98rem; margin-bottom: 0.4rem;">
+                  Where Does the Announced Investment Actually Go? (Local Economy Capture vs Import Leakage)
+                </div>
+                <p style="font-size: 0.8rem; color: var(--ink-secondary); margin-bottom: 0.75rem;">
+                  Unlike highway or housing projects where ~90% of money stays in the local state economy, roughly <strong>68% of a Data Centre's total investment</strong> goes toward purchasing imported server chips (Nvidia GPUs, Intel/AMD CPUs) and specialized foreign switchgear. Only <strong>~32% is spent locally</strong> on cement, steel, contractors, and electrical works—generating a 2.15x Leontief construction multiplier on that local share.
+                </p>
+                <div id="macro-leakage-bar-container"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 15-Year Cashflow Table -->
+          <div class="sheet-box">
+            <div class="sheet-header">
+              <div>
+                <div class="sheet-title">Year-by-Year State Exchequer Cashflow Schedule (Years 1 to 15)</div>
+                <div class="sheet-subtitle">Years 1–2 represent the Construction Phase; Years 3–15 represent the Operational Phase (with power subsidies active during the holiday window).</div>
+              </div>
+            </div>
+            <div class="data-table-wrap" style="border: none; max-height: 340px; overflow-y: auto;">
+              <table class="editorial-table">
+                <thead>
+                  <tr>
+                    <th>Timeline Year</th>
+                    <th>Project Phase</th>
+                    <th>State Tax Revenue Collected</th>
+                    <th>State Subsidy Given Up</th>
+                    <th>Net Annual Taxpayer Balance</th>
+                    <th>Cumulative Discounted NPV</th>
+                  </tr>
+                </thead>
+                <tbody id="macro-cashflow-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Editorial Footer -->
+  <footer class="site-footer">
+    <div style="max-width: 1520px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <strong>India Data Centre Economic &amp; Resource Observatory</strong> &bull; Built for Principles of Management and Economics (POME)
+      </div>
+      <div style="display: flex; gap: 1rem; font-family: var(--font-mono); font-size: 0.74rem;">
+        <a href="https://parivesh.nic.in/" target="_blank" rel="noopener">MoEFCC Parivesh ↗</a>
+        <a href="https://cea.nic.in/" target="_blank" rel="noopener">Central Electricity Authority ↗</a>
+        <a href="https://cgwb.gov.in/" target="_blank" rel="noopener">Central Ground Water Board ↗</a>
+        <a href="https://www.meity.gov.in/" target="_blank" rel="noopener">MeitY Gov.in ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  
+  <!-- Embedded Data & Client Engines (Guarantees 100% Vercel & Offline Resilience) -->
+  <script src="js/data_bundle.js"></script>
+  <script src="js/client_engine.js"></script>
+
+  <!-- Application Controllers -->
+  <script src="js/app.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/news.js"></script>
+  <script src="js/ml_simulator.js"></script>
+  <script src="js/economic_analysis.js"></script>
+
+</body>
+</html>

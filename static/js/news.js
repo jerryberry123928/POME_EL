@@ -57,6 +57,7 @@ window.NewsController = {
       </div>
     `;
 
+    let items = null;
     try {
       const params = new URLSearchParams();
       if (this.currentCluster && this.currentCluster !== 'all') {
@@ -71,9 +72,31 @@ window.NewsController = {
       params.append('live', 'true');
 
       const res = await fetch(`/api/news?${params.toString()}`);
-      if (!res.ok) throw new Error('Failed to load news');
-      const items = await res.json();
-      AppState.news = items;
+      if (res.ok) items = await res.json();
+    } catch (err) {
+      console.log('Using client fallback for news:', err);
+    }
+
+    if (!items && window.EMBEDDED_DATA && window.EMBEDDED_DATA.news) {
+      items = [...window.EMBEDDED_DATA.news];
+      if (this.currentCluster && this.currentCluster !== 'all') {
+        items = items.filter(n => n.cluster_id === this.currentCluster || n.cluster_id === 'all');
+      }
+      if (this.currentCategory && this.currentCategory !== 'all') {
+        items = items.filter(n => n.category.toLowerCase().includes(this.currentCategory.toLowerCase()));
+      }
+      if (this.searchQuery) {
+        const q = this.searchQuery.toLowerCase();
+        items = items.filter(n => n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q));
+      }
+    }
+
+    if (!items) {
+      container.innerHTML = `<div style="color: var(--accent-crimson); padding: 1rem;">No news articles available.</div>`;
+      return;
+    }
+
+    AppState.news = items;
 
       if (items.length === 0) {
         container.innerHTML = `

@@ -1,114 +1,107 @@
 # GeoDC-EcoNet: All-India Data Centre Economic & Resource Intelligence Platform
 
-**Subject:** Principles of Management and Economics (POME)  
-**Project Title:** Economic Analysis of Land Acquisition, Resource Allocation, and Construction of Data Centres in India  
-**Target Spotlight:** Visakhapatnam (Kapuluppada & Madhurawada Hub) with All-India Comparative Benchmarks (Mumbai, Chennai, Hyderabad, Noida)
+GeoDC-EcoNet is a computational engineering-economic decision-support platform for evaluating land acquisition, cooling-resource trade-offs, spatial opportunity costs, and state-level fiscal returns of hyperscale data centres across India. It couples empirical Indian regulatory and utility baselines with three Python modeling engines and an interactive geospatial web dashboard.
 
 ---
 
-## 🏛️ Executive Summary & Academic Alignment
+## Overview
 
-This project transcends traditional descriptive case studies by providing a **computational, data-driven decision support system (GeoDC-EcoNet)**. It integrates **Multi-Task Machine Learning**, **Spatial Opportunity Cost Optimization**, and **Leontief Input-Output Macroeconomic Simulators** with an **interactive GIS map and real-time regulatory news radar**.
+India's tracked hyperscale data centre capacity spans **3,670 MW** across eight metropolitan and coastal clusters (**1,550 MW operational** and **2,120 MW pipeline**). GeoDC-EcoNet models the physical, ecological, and public-finance trade-offs of siting large-scale compute infrastructure across Indian regions, spotlighting Visakhapatnam (Kapuluppada and Madhurawada) alongside national benchmarks in Mumbai, Chennai, Hyderabad, Noida, Bengaluru, Pune, and Kolkata.
 
-### How GeoDC-EcoNet Maps to the 4 POME Course Pillars:
+### Core Analytical Modules
 
-| Course Pillar | Traditional Case Study Flaw | Our Computational Economic Solution |
-| :--- | :--- | :--- |
-| **1. Industry Economics** | Vague list of CapEx numbers | **Multi-Task Parametric ML Engine** that dissects lifecycle CapEx into electrical switchgear, mechanical CRAH/chillers, civil structural, and IT server replenishment over 15-year horizons. |
-| **2. Government Incentives** | Blindly repeating government press releases | **Fiscal Net Present Value (NPV) & Deadweight Loss Model** simulating whether 100% electricity duty waivers and stamp duty concessions in Andhra Pradesh yield accretive state tax returns or fiscal deficits. |
-| **3. Opportunity Cost & Scarcity** | Treating land as an unlimited asset | **Spatial Opportunity Cost Frontier** evaluating the trade-offs of allocating 100 acres to a Data Centre vs. an IT Software SEZ, Electronics Assembly, or Pharma Park in terms of jobs, payroll, power, and water. |
-| **4. Regional Development** | Generic claims of "huge job creation" | **The Employment Density Paradox**: Quantifying that Data Centres generate high CapEx but extremely low operational jobs (~0.1 jobs/MW vs ~280 jobs/acre for IT SEZs). |
+1. **Parametric Resource & Lifecycle CapEx/OpEx Engine (`models/ml_resource_engine.py`)**
+   - Models scale-adjusted Power Usage Effectiveness (PUE), redundant substation demand (MVA), annual electricity consumption (MWh), Water Usage Effectiveness (WUE), daily water withdrawal (kL/day and urban household equivalence), and Scope-2 carbon emissions (CEA grid factor: `0.72 kg CO2/kWh`).
+   - Supports IT capacities from 5–300 MW, Uptime Tiers I–IV, four cooling architectures (`evaporative`, `air_cooled`, `liquid_direct_chip`, `immersion`), three Indian climate zones (`coastal_humid`, `inland_semi_arid`, `composite_extreme`), and configurable renewable PPA shares.
+   - Dissects non-IT infrastructure CapEx across electrical switchgear/UPS, civil/structural, mechanical cooling, security, and contingency alongside annual OpEx.
 
----
+2. **Spatial Opportunity Cost & MCDM Resource Strain Optimizer (`models/opportunity_cost_optimizer.py`)**
+   - Compares allocating an industrial land parcel to a hyperscale data centre versus competing sectors (IT Software SEZ, Electronics Manufacturing, Pharmaceutical Formulation, and Logistics) in terms of permanent jobs, jobs per acre, annual regional wage bill, peak power demand, and daily water draw.
+   - Computes a normalized 0–100 **Composite Resource Strain Index** combining grid load strain (40%), CGWB groundwater aquifer stress (35%), and regional industrial land scarcity (25%).
+   - Evaluates statutory stamp-duty and electricity-duty concessions as **Cost-to-Exchequer per Permanent Job**.
 
-## ⚡ Core Features of the Web Platform
-
-1. **🗺️ Interactive Geospatial GIS Map:**
-   - Visualizes all major Indian data centre clusters (Visakhapatnam, Navi Mumbai, Chennai, Hyderabad, Noida, Bengaluru, Pune, Kolkata).
-   - Marker radius scales with IT capacity (MW); distinct layer for individual hyperscale campuses (AdaniConneX, Sify Infinit, Yotta, CtrlS, NTT, Nxtra).
-   - Direct click-to-action: Inspect environmental clearances, cooling types, and jump directly to news or economic simulations.
-
-2. **📰 In-App Regulatory, Clearance & News Radar:**
-   - Filter news by cluster, category (*Construction & Investment*, *Policy & Incentives*, *Resource & Grid Stress*, *Environmental Clearances*), or search keywords.
-   - Each news card is tagged with an **Economic Impact Badge** (e.g., *Fiscal Subsidy Evaluation*, *Water Shadow Price Mitigation*, *Peak Grid Congestion*).
-
-3. **⚡ Multi-Task ML Resource & CapEx Predictor:**
-   - Sliders for IT Server Load (5–300 MW), Uptime Tier (I to IV), Cooling Architecture (Evaporative, Dry Air-Cooled, Direct-to-Chip Liquid, Immersion), Climate Zone, and Green Power PPA %.
-   - Predicts: Effective PUE, Peak Substation Demand (MVA), Daily Water Withdrawal (kL), Indian Household Equivalent Consumption, CapEx distribution, and OpEx power bills.
-
-4. **⚖️ Spatial Opportunity Cost & Siting Optimizer:**
-   - Compares data centre land allocation in Visakhapatnam (or other hubs) against alternative land uses.
-   - Computes the **Composite Resource Strain Index** (combining Central Ground Water Board aquifer stress, grid congestion, and land scarcity).
-   - Calculates the **Cost-to-Exchequer per Permanent Job Created** under state subsidy policies.
-
-5. **📈 Macro-Economic Multiplier & Fiscal ROI Simulator:**
-   - 15-year discounted cash flow (DCF) model with social discount rate $r$.
-   - Determines the **Benefit-Cost Ratio (BCR)** and **Fiscal Breakeven Year** for state governments.
-
-6. **📄 Academic Paper & Dossier Generator:**
-   - Formatted, publishable academic report view with mathematical equations, citations, and policy recommendations, with one-click export/print to PDF for your professor.
+3. **Leontief Input-Output & 15-Year Fiscal DCF Simulator (`models/macro_economic_simulator.py`)**
+   - Partitions announced capital expenditure into domestic civil/MEP capture (32%) and imported IT/chiller capital leakage (68%), applying Indian construction (`2.15x`) and operational (`1.38x`) Leontief output multipliers.
+   - Runs a 15-year discounted cash flow (DCF) simulation of state tax receipts (SGST on domestic construction and local O&M, post-waiver electricity duty, and municipal property tax) against fiscal subsidy outflows to compute **Fiscal NPV**, **Benefit-Cost Ratio (BCR)**, and **Fiscal Breakeven Year**.
 
 ---
 
-## 🚀 Quickstart & How to Run
+## Web Platform Features
 
-The platform is designed to be 100% self-contained using Python's standard library and scientific libraries (`numpy`, `scipy`). No complex builds or third-party web frameworks needed!
+- **Interactive Geospatial GIS Map:** Built with Leaflet.js, visualizing all eight Indian data centre clusters scaled by IT capacity (MW) alongside 12 individual hyperscale campus profiles (AdaniConneX, Raiden/Google, Sify, Yotta, NTT, CtrlS, Nxtra, AWS, Microsoft, and STT GDC).
+- **Regulatory & EIA News Radar:** Filterable feed of environmental clearances, utility tenders, and state policy updates tagged by economic impact category.
+- **Interactive Resource & CapEx Simulator:** Real-time sliders for capacity, Tier, cooling topology, climate zone, and renewable PPA share.
+- **Opportunity Cost & Fiscal ROI Dashboards:** Live sensitivity controls for acreage, power-duty waiver percentage, waiver duration, and social discount rate.
 
-### 1. Launch the Server
-From the terminal in the project directory, run:
+---
+
+## Empirical Data Corpus (`data/`)
+
+| File | Description |
+| :--- | :--- |
+| `data/clusters.json` | Geospatial coordinates, operational/pipeline MW capacity, grid feeder status, water risk profiles, and state policies for 8 Indian data centre clusters. |
+| `data/facilities.json` | Granular profiles of 12 operational and upcoming Indian hyperscale facilities including acreage, Tier, cooling topology, designed PUE, announced CapEx, and staffing targets. |
+| `data/regional_economic_baselines.json` | Cluster-level industrial land circle rates, HT power tariffs, statutory electricity-duty waivers, water tariffs, CGWB groundwater stress indices, and alternative sector productivity baselines for 5 primary hubs. |
+| `data/news_feed.json` | Curated regulatory filings, environmental clearances, and infrastructure policy updates. |
+
+Primary data provenance includes MoEFCC PARIVESH environmental clearance filings, Central Electricity Authority (CEA) CO2 baseline databases, Central Ground Water Board (CGWB) dynamic groundwater assessments, Uptime Institute Tier standards, and state industrial/data centre policies.
+
+---
+
+## Project Structure
+
+```text
+.
+├── server.py                              # Threaded Python HTTP REST server & API router
+├── run.sh                                 # Startup helper script
+├── index.html                             # Single-page web dashboard
+├── vercel.json                            # Static/serverless deployment config
+├── api/                                   # Serverless API entrypoint
+├── data/
+│   ├── clusters.json                      # 8 Indian data centre clusters (3,670 MW total)
+│   ├── facilities.json                    # 12 hyperscale facility records
+│   ├── regional_economic_baselines.json   # Regional economic & resource baselines
+│   └── news_feed.json                     # Regulatory & clearance feed
+├── models/
+│   ├── ml_resource_engine.py              # Parametric PUE, WUE, CapEx, OpEx & CO2 engine
+│   ├── opportunity_cost_optimizer.py      # Spatial opportunity cost & strain optimizer
+│   └── macro_economic_simulator.py        # Leontief I-O & 15-year fiscal DCF simulator
+├── css/                                   # Dashboard stylesheets
+└── js/                                    # Leaflet GIS, interactive simulators & client engine
+```
+
+---
+
+## Quickstart
+
+### Prerequisites
+- Python 3.9+
+- `numpy` (optional fallback included for standard-library execution)
+
+### Run Locally
 ```bash
+git clone https://github.com/jerryberry123928/POME_EL.git
+cd POME_EL
 ./run.sh
 ```
-*(Or alternatively: `python3 server.py`)*
-
-### 2. Access the Platform in your Browser
-Open your browser and navigate to:
+Or start the server directly:
+```bash
+python3 server.py
 ```
-http://localhost:8050
-```
+Then open `http://localhost:8050` in your browser.
 
----
-
-## 📂 Project Architecture
-
-```
-POME_model/
-├── README.md                           # Comprehensive documentation & theory for POME course
-├── run.sh                              # Executable startup script
-├── server.py                           # Python Threading HTTP REST Server & API router
-├── data/
-│   ├── clusters.json                   # Geospatial data on 8 Indian national hubs
-│   ├── facilities.json                 # Granular facility records (Adani Vizag, Yotta, CtrlS, etc.)
-│   ├── news_feed.json                  # Curated & verified news/tenders/EIA filings
-│   └── regional_economic_baselines.json# Economic baselines (Tariffs, circle rates, CGWB data)
-├── models/
-│   ├── ml_resource_engine.py           # Multi-task ML predictive engine for Power, Water, CapEx
-│   ├── opportunity_cost_optimizer.py   # Pareto Multi-Objective Siting & Opportunity Cost optimizer
-│   └── macro_economic_simulator.py     # Leontief Multiplier & Net Economic Value / Fiscal Subsidies ROI
-└── static/
-    ├── index.html                      # Single Page Application Dashboard
-    ├── css/
-    │   └── style.css                   # Dark modern design system
-    └── js/
-        ├── app.js                      # Application state & tab coordinator
-        ├── map.js                      # Leaflet GIS mapping & markers
-        ├── news.js                     # News filtering, search, & rendering
-        ├── ml_simulator.js             # Interactive ML resource prediction sliders
-        └── economic_analysis.js        # Opportunity cost & macro fiscal DCF
+### Run Individual Economic Models from CLI
+```bash
+python3 models/ml_resource_engine.py
+python3 models/opportunity_cost_optimizer.py
+python3 models/macro_economic_simulator.py
 ```
 
 ---
 
-## 🎓 Viva & Defense Guide: Questions Your Professor Might Ask
+## Key Empirical Findings (Visakhapatnam 200 MW / 130-Acre Benchmark)
 
-### Q1: *"Why is this a POME project and not just a CS web development project?"*
-> **Answer:** *"The core of this project is computational microeconomics and public finance. We modeled the **Shadow Pricing of Scarce Public Resources** (land, electricity, municipal water) and the **Fiscal Benefit-Cost Ratio (BCR)** of state subsidies (such as Andhra Pradesh's 100% power duty exemption). The web app and ML algorithms serve as the decision-support engine to calculate these economic equations dynamically rather than presenting static historical numbers."*
-
-### Q2: *"What is the Employment Density Paradox you identified in Visakhapatnam?"*
-> **Answer:** *"Our empirical model reveals that while AdaniConneX's ₹14,600 Cr investment in Kapuluppada is massive, data centres have an employment density of only ~0.05 to 0.15 permanent jobs per MW (approx 5 to 10 jobs per acre). If the same 130 acres on Madhurawada/Kapuluppada were allocated to an IT Software SEZ, it would support ~36,400 engineering jobs and generate ₹2,900 Cr in annual regional wages, consuming 90% less electric power. This highlights the fundamental economic concept of **Opportunity Cost**."*
-
-### Q3: *"How does the ML model predict resource usage?"*
-> **Answer:** *"The ML engine uses parametric non-linear scaling laws calibrated against Indian MoEFCC Environmental Clearances and Uptime Institute benchmarks. It simultaneously predicts Effective PUE (calibrated for coastal wet-bulb temperatures), peak grid MVA, daily water evaporation (WUE), and CapEx breakdown across electrical, mechanical, and civil components as a function of IT capacity, reliability tier, and cooling topology."*
-
-### Q4: *"Can this work be published?"*
-> **Answer:** *"Yes. The methodology bridges Spatial Economics, Infrastructure Planning, and Industrial Ecology. It is formatted for submission to journals such as Elsevier's Sustainable Cities and Society, Utilities Policy, or IEEE Transactions on Engineering Management."*
+- **Cooling Water–Energy Trade-Off:** Shifting from evaporative cooling (`8,680 kL/day`, equivalent to 17,360 urban households; PUE `1.211`) to dry air-cooling reduces daily water withdrawal by **95.7%** (`375 kL/day`), at a PUE penalty of `+0.153` (`1.364`) and `+INR 140.8 Cr/yr` OpEx. Direct-to-chip liquid (`PUE 1.135`) and immersion cooling (`PUE 1.087`) outperform evaporative cooling on both metrics.
+- **Employment Density Paradox:** Allocating 130 acres to a 200 MW data centre yields `1,203` permanent jobs (`9.25 jobs/acre`; `INR 59 Cr/yr` payroll), whereas an IT Software SEZ on the same parcel supports `36,400` jobs (`280 jobs/acre`; `INR 2,912 Cr/yr` payroll) while consuming **83.8% less electric power**.
+- **Regional Resource Strain:** Across five national benchmarks at 200 MW / 130 acres, Visakhapatnam records the lowest Composite Resource Strain Index (`83.3`) compared to Hyderabad (`88.9`), Noida (`93.1`), Chennai (`94.4`), and Mumbai (`96.0`).
+- **Fiscal Subsidy Tipping Point:** Under Andhra Pradesh's 5-year 100% electricity-duty waiver, 15-year discounted fiscal NPV remains positive (`+INR 497.2 Cr`, BCR `2.33`, Year-9 breakeven). Extending a 100% waiver to 10 years tips discounted fiscal NPV into deficit (`-INR 16.1 Cr`), whereas a moderate 50%/5-year waiver accelerates breakeven to Year 3 (`+INR 874.4 Cr`, BCR `3.61`).

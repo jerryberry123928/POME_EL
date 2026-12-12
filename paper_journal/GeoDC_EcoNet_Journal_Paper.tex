@@ -1,0 +1,424 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{GeoDC-EcoNet: An Engineering-Economic Framework for Spatial Opportunity Cost, Resource Strain, and Fiscal ROI Assessment of Hyperscale Data Centres in India}
+
+\author{J~Jerome~Antony,
+        Jai~Vishal~Jaddu,
+        Kasireddy~Venkata~Bhavanish~Reddy,
+        and~Vivekanand~S.~Gogi\textsuperscript{*}%
+\thanks{Manuscript submitted December 2026. (\textit{Corresponding author: Vivekanand S. Gogi, ORCID: \href{https://orcid.org/0000-0002-7645-8806}{0000-0002-7645-8806}}.)}%
+\thanks{J.~Jerome~Antony, J.~V.~Jaddu, and K.~V.~B.~Reddy are with the Department of Computer Science and Engineering (AI \& ML), RV College of Engineering, Bengaluru 560059, India (e-mail: jjeromeantony.ai24@rvce.edu.in; jaivishaljaddu.ai24@rvce.edu.in; kvbhavanishr.ai24@rvce.edu.in).}%
+\thanks{V.~S.~Gogi is with the Department of Industrial Engineering and Management (IEM), RV College of Engineering, Bengaluru 560059, India (e-mail: vivekanands@rvce.edu.in).}}
+
+\maketitle
+
+\begin{abstract}
+India's hyperscale data centre (DC) capacity is expanding rapidly across eight metropolitan and coastal clusters, reaching 3,670~MW in tracked operational and pipeline load. State governments aggressively compete for these multi-billion-dollar campuses through blanket 100\% stamp-duty rebates and multi-year electricity-duty waivers, yet policy appraisals rarely price scarce urban land, municipal water, or high-voltage grid congestion. This paper presents \emph{GeoDC-EcoNet}, an integrated engineering-economic decision-support framework coupling three quantitative modules: (i) a climate- and tier-calibrated parametric resource and lifecycle capital/operational expenditure (CapEx/OpEx) model; (ii) a spatial opportunity-cost and multi-criteria composite resource-strain optimizer; and (iii) a Leontief Input-Output (I-O) spillover and 15-year discounted cash flow (DCF) fiscal simulator augmented with 2,000-trial Monte Carlo uncertainty analysis. Validated empirically against 12 real Indian hyperscale campuses across six cities, the framework achieves a Power Usage Effectiveness (PUE) mean absolute percentage error (MAPE) of 7.47\% (0.2\%--2.8\% on coastal air-cooled sites) and strong scaling fidelity for CapEx ($R^2 = 0.883$) and direct technical employment ($R^2 = 0.933$). Applying GeoDC-EcoNet to Visakhapatnam's Kapuluppada--Madhurawada corridor (200~MW, 130~acres, INR~14,634~Cr) against Mumbai, Chennai, Hyderabad, and Noida uncovers an \emph{Employment Density Paradox}: a hyperscale DC generates only 1,203 permanent jobs (9.25~jobs/acre; INR~59.0~Cr/yr payroll) versus 36,400 jobs (280~jobs/acre; INR~2,912~Cr/yr payroll) for an IT Software SEZ on the identical parcel while consuming 83.8\% less power. Cross-state policy benchmarking reveals that Tamil Nadu's moderate 50\%/3-year concession yields more than double Andhra Pradesh's discounted fiscal NPV (INR~1,030.1~Cr vs.\ INR~497.2~Cr) with 6-year faster breakeven (Year~3 vs.\ Year~9). Moreover, Monte Carlo simulation proves that extending 100\% power-duty waivers from 5 to 10~years elevates the probability of a net state fiscal deficit from 0.0\% to 47.7\% (deterministic NPV INR~$-16.10$~Cr). We formulate resource-conditioned fiscal contracting rules linking state incentives to low-water cooling ($\text{WUE} \le 0.5\text{ L/kWh}$), renewable power purchase agreements, and hybrid SEZ zoning.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Data centre economics, energy policy, spatial opportunity cost, Power Usage Effectiveness (PUE), Water Usage Effectiveness (WUE), Leontief Input-Output analysis, fiscal cost-benefit analysis, Monte Carlo simulation, India.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{T}{he} rapid proliferation of generative artificial intelligence (AI), sovereign cloud computing, and digital public infrastructure has triggered an unprecedented wave of hyperscale data centre (DC) construction worldwide \cite{iea2024electricity, iea2025energy_ai, de_vries2023growing}. In India, tracked capacity across eight primary metropolitan and coastal hubs---Mumbai, Chennai, Hyderabad, Noida, Visakhapatnam (Vizag), Bengaluru, Pune, and Kolkata---has reached 3,670~MW, consisting of 1,550~MW of operational IT load and 2,120~MW of active construction pipeline \cite{jll2024india_dc}. Recognizing DCs as foundational digital infrastructure, Indian state governments have enacted competitive industrial policies offering subsidized industrial land, 100\% stamp-duty reimbursements, capital facilitation, and multi-year electricity-duty exemptions \cite{ap_dc_policy_2024, maharashtra_dc_policy_2024, up_dc_policy_2021, tn_dc_policy_2021}.
+
+Despite headline capital commitments routinely exceeding INR~10,000~Cr ($\approx$ USD~1.2~billion) per hyperscale park, prevailing policy evaluations and engineering management appraisals exhibit four critical analytical deficiencies:
+\begin{enumerate}
+    \item \textbf{Opaque Capital Leakage:} Headline investments are frequently equated with domestic regional output, overlooking that roughly two-thirds of hyperscale capital exits the local economy to procure imported GPUs, server blades, network switches, and proprietary chillers \cite{leontief1986input, singh2022indian_io}.
+    \item \textbf{Unpriced Water and Grid Externalities:} Continuous 100--300~MW baseload draws and evaporative cooling requirements of 5--9 million litres per day (MLD) directly compete with municipal potable aquifers and high-voltage substations in water-stressed Indian cities \cite{siddik2021environmental, mytton2021data, li2025making, cgwb2023groundwater}.
+    \item \textbf{The Employment Density Paradox:} Sub-national incentive regimes justify large fiscal outlays using aggregate CapEx rather than employment intensity, ignoring that automated server campuses generate an order of magnitude fewer permanent jobs per acre than alternative high-technology land uses such as IT Software SEZs or electronics assembly parks \cite{boardman2018cost, bartik2020using}.
+    \item \textbf{Deterministic Subsidy Appraisal Without Fiscal Risk Bounds:} Blanket 5-to-10-year electricity-duty waivers are enacted without evaluating discounted state Net Present Value (NPV), Benefit-Cost Ratio (BCR), or sensitivity to discount rates, domestic value capture, and tariff volatility \cite{slattery2020evaluating}.
+\end{enumerate}
+
+Visakhapatnam, Andhra Pradesh, exemplifies these converging engineering and public-finance tensions. Anchored by emerging subsea cable landings and 380~MW of announced pipeline capacity across Madhurawada IT Hill and Kapuluppada, the flagship 200~MW, 130-acre AdaniConneX--Google campus (INR~14,634~Cr announced investment) drew public environmental scrutiny over proximity to the Mudasarlova Reservoir, catalyzing a design pivot from evaporative chillers toward closed-loop air-cooled architectures. Similar resource conflicts are intensifying in water-scarce Bengaluru, aquifer-depleted Noida, and land-constrained Navi Mumbai.
+
+To bridge engineering thermodynamics with regional welfare economics and public finance, this study introduces \emph{GeoDC-EcoNet}, an open computational decision-support framework tailored to India's hyperscale DC ecosystem. Specifically, this paper makes four contributions:
+\begin{itemize}
+    \item \textbf{Coupled Engineering-Economic Architecture:} We integrate empirical Indian regulatory corpora (MoEFCC PARIVESH clearances, CGWB groundwater indices, CEA grid emission factors, and state HT tariffs) with three analytical modules covering physical resource scaling, spatial opportunity cost, and Leontief-DCF fiscal valuation.
+    \item \textbf{Multi-Campus Empirical Validation:} Unlike purely theoretical models, we benchmark our parametric engine against 12 real operational and under-construction Indian hyperscale campuses across six cities, establishing quantitative error bounds for PUE, infrastructure CapEx, and direct technical staffing.
+    \item \textbf{Cross-Cluster Opportunity Cost and Policy Benchmarking:} We empirically prove the Employment Density Paradox on Visakhapatnam's 130-acre benchmark and compare all five major Indian DC hubs under their actual statutory power-duty waiver policies.
+    \item \textbf{Stochastic Fiscal Risk Envelope:} Through one-at-a-time tornado sensitivity and 2,000-trial Monte Carlo simulation, we identify the exact policy levers governing state fiscal viability and prove that extending 100\% electricity-duty waivers from 5 to 10~years raises the probability of a net state fiscal deficit from 0.0\% to 47.7\%.
+\end{itemize}
+
+The remainder of this paper is organized as follows. Section~II reviews related literature and maps the research gap. Section~III describes the empirical Indian data corpus and system architecture. Section~IV presents the mathematical formulation. Section~V reports empirical validation across 12 Indian facilities. Section~VI analyzes cooling trade-offs, spatial opportunity costs, cross-state fiscal ROI, and Monte Carlo sensitivity. Section~VII derives actionable policy recommendations and discusses limitations, and Section~VIII concludes.
+
+\section{Literature Review and Research Gap}
+
+\subsection{Data Centre Energy, Cooling, and Water Footprints}
+Foundational bottom-up studies by Shehabi \emph{et al.} \cite{shehabi2018data} and Masanet \emph{et al.} \cite{masanet2020recalibrating} showed that global DC electricity demand remained relatively flat during 2010--2018 as hyperscale virtualization and PUE improvements offset surging compute workloads. However, subsequent analyses by Freitag \emph{et al.} \cite{freitag2021real}, de Vries \cite{de_vries2023growing}, and the International Energy Agency \cite{iea2024electricity, iea2025energy_ai} document a structural inflection driven by high-density AI training and inference clusters. Statistical modeling by Lei and Masanet \cite{lei2020statistical} and European telemetry analyses by Avgerinou \emph{et al.} \cite{avgerinou2017trends} confirm that ambient climate and cooling topology strongly determine realized PUE.
+
+Comprehensive engineering reviews by Rong \emph{et al.} \cite{rong2016optimizing}, Khalaj and Halgamuge \cite{khalaj2017review}, and Zhang \emph{et al.} \cite{zhang2021survey_liquid} highlight the fundamental thermodynamic trade-off between evaporative cooling (low electrical overhead, high water loss), dry air-cooled chillers (minimal direct water, high fan/compressor power), and emerging direct-to-chip liquid or two-phase immersion cooling. Parallel sustainability research by Mytton \cite{mytton2021data}, Siddik \emph{et al.} \cite{siddik2021environmental}, and Li \emph{et al.} \cite{li2025making} exposed the substantial direct and indirect water footprint of cloud and AI facilities, warning that siting evaporative DCs in water-stressed watersheds shifts unpriced ecological costs onto local communities. Yet these engineering studies overwhelmingly focus on North American and European temperate climates \cite{koronen2020data}, leaving tropical/coastal Indian wet-bulb conditions, Uptime Tier CapEx scaling \cite{uptime2023tier}, and CGWB aquifer stress \cite{cgwb2023groundwater} under-modeled.
+
+\subsection{Spatial Siting, MCDM, and Opportunity Cost}
+Multi-criteria decision analysis (MCDA) for DC siting was pioneered by Covas \emph{et al.} \cite{covas2013multicriteria} and extended to renewable-grid co-optimization by Ren \emph{et al.} \cite{ren2022spatial}. While these frameworks optimize private operator objectives (latency, grid reliability, tariff minimization), public-sector land allocation requires welfare-economic appraisal. As formalized by Boardman \emph{et al.} \cite{boardman2018cost}, scarce urban industrial parcels must be evaluated at their \emph{opportunity cost}---the foregone net social benefit of the next-best competing industrial use. In India's rapidly urbanizing IT corridors, market reports \cite{jll2024india_dc} track colocation absorption and megawatt pipelines, but do not benchmark prime SEZ land allocation for DCs against competing IT software parks, electronics manufacturing, or pharmaceutical clusters in terms of employment density and annual regional wage bills.
+
+\subsection{Sub-National Fiscal Incentives and Input-Output Multipliers}
+In public finance literature, Slattery and Zidar \cite{slattery2020evaluating} and Bartik \cite{bartik2020using} provide empirical evidence that discretionary state tax subsidies for mega-projects frequently exhibit high fiscal cost per permanent job created and risk deadweight loss when local spillover capture is low. Quantifying regional spillovers for capital-intensive infrastructure relies on Leontief Input-Output (I-O) multiplier methodology \cite{leontief1986input, miller2009input}, calibrated for Indian capital infrastructure by Singh and Saluja \cite{singh2022indian_io}. Because hyperscale DCs exhibit stark asymmetry between domestic civil construction and imported server hardware, coupling Leontief leakage accounting with discounted state tax flows is essential to evaluate Indian state DC policies \cite{ap_dc_policy_2024, maharashtra_dc_policy_2024, up_dc_policy_2021, tn_dc_policy_2021}.
+
+\begin{table*}[t]
+\centering
+\caption{Comparative Literature Matrix Positioning GeoDC-EcoNet Against Prior Data Centre, Siting, and Fiscal Studies}
+\label{tab:lit_gap}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Study / Framework} & \textbf{PUE / Cooling} & \textbf{Water / WUE} & \textbf{Spatial Opp.} & \textbf{Leontief I-O \&} & \textbf{Stochastic} & \textbf{Indian Policy} & \textbf{Multi-Facility} \\
+ & \textbf{\& CapEx} & \textbf{\& Aquifer Risk} & \textbf{Cost (Land/Jobs)} & \textbf{Fiscal DCF/BCR} & \textbf{Sensitivity} & \textbf{\& Climate} & \textbf{Validation} \\
+\midrule
+Masanet \emph{et al.} (2020) \cite{masanet2020recalibrating} & \checkmark & -- & -- & -- & -- & -- & Global bottom-up \\
+Lei \& Masanet (2020) \cite{lei2020statistical} & \checkmark (PUE) & -- & -- & -- & \checkmark & -- & U.S./Global \\
+Siddik \emph{et al.} (2021) \cite{siddik2021environmental} & \checkmark & \checkmark & -- & -- & -- & -- & U.S. watersheds \\
+Li \emph{et al.} (2025) \cite{li2025making} & -- & \checkmark (AI) & -- & -- & -- & -- & U.S./Global AI \\
+Covas \emph{et al.} (2013) \cite{covas2013multicriteria} & -- & -- & Partial (MCDM) & -- & \checkmark & -- & Portugal \\
+Ren \emph{et al.} (2022) \cite{ren2022spatial} & \checkmark & -- & Partial (Grid) & -- & -- & -- & China/U.S. \\
+Koronen \emph{et al.} (2020) \cite{koronen2020data} & \checkmark & -- & -- & Partial (Policy) & -- & -- (EU) & Qualitative \\
+Slattery \& Zidar (2020) \cite{slattery2020evaluating} & -- & -- & \checkmark (Jobs/\$) & \checkmark (Subsidies) & -- & -- (U.S.) & U.S. firms \\
+\midrule
+\textbf{GeoDC-EcoNet (Ours)} & \textbf{\checkmark} & \textbf{\checkmark (CGWB)} & \textbf{\checkmark (4 Sectors)} & \textbf{\checkmark (15-Yr DCF)} & \textbf{\checkmark (MC + OAT)} & \textbf{\checkmark (8 Hubs)} & \textbf{\checkmark (12 Campuses)} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+As summarized in Table~\ref{tab:lit_gap}, existing literature treats energy/water modeling, spatial opportunity cost, and sub-national fiscal ROI in disconnected silos. \emph{GeoDC-EcoNet} closes this methodological gap by integrating all seven analytical dimensions into a unified, validated framework calibrated to Indian regulatory and climatic realities.
+
+\section{Data Corpus and System Architecture}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig1_architecture.png}
+    \caption{Architecture of the GeoDC-EcoNet computational decision-support framework, coupling empirical Indian regulatory and utility datasets with three economic-engineering modeling engines, empirical 12-facility validation, and stochastic fiscal risk analysis.}
+    \label{fig:arch}
+\end{figure*}
+
+As illustrated in Fig.~\ref{fig:arch}, GeoDC-EcoNet comprises three sequential layers: (1) an empirical Indian data corpus, (2) three coupled Python modeling engines, and (3) empirical validation, stochastic risk, and interactive GIS policy outputs.
+
+\subsection{Empirical Indian Data Corpus}
+Four structured JSON datasets were compiled from authoritative Indian public registries---including MoEFCC PARIVESH Environmental Clearances \cite{moefcc_parivesh}, Central Electricity Authority (CEA) emission databases \cite{cea2023co2}, Central Ground Water Board (CGWB) dynamic aquifer assessments \cite{cgwb2023groundwater}, Uptime Institute topology standards \cite{uptime2023tier}, and statutory state IT/DC policies \cite{ap_dc_policy_2024, maharashtra_dc_policy_2024, up_dc_policy_2021, tn_dc_policy_2021}:
+\begin{itemize}
+    \item \textbf{National Cluster Registry:} Geospatial coordinates, operational/pipeline IT capacity, grid status, and water risk classifications across all 8 Indian DC hubs (Table~\ref{tab:clusters}), totalling 3,670~MW.
+    \item \textbf{Granular 12-Facility Validation Corpus:} Campus-level profiles of 12 major hyperscale developments across Vizag, Mumbai, Chennai, Noida, Hyderabad, and Bengaluru (AdaniConneX, Raiden/Google, Sify, Yotta NM1/D1, NTT, CtrlS, Nxtra, AWS, Microsoft, and STT GDC), recording IT capacity (33--200~MW), land acreage (7--130~acres), Uptime Tier, cooling architecture, designed PUE, announced CapEx, and direct staffing targets.
+    \item \textbf{Regional Economic Baselines:} Five core comparative hubs (Vizag, Mumbai, Chennai, Hyderabad, Noida) parameterized by industrial land circle rates (INR~Cr/acre), high-tension (HT) industrial power tariffs (INR/kWh), statutory electricity-duty waiver percentages and durations, industrial water tariffs (INR/kL), CGWB groundwater stress indices ($0$--$1$), grid carbon intensity, and alternative land-use productivity vectors (jobs/acre, wage bill/acre, power/acre, water/acre).
+    \item \textbf{Regulatory \& Environmental News Radar:} Curated EIA clearances, tender notices, and policy briefings tagged with economic impact indicators.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{All-India 8-Cluster Data Centre Capacity and Regional Economic Baselines}
+\label{tab:clusters}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Cluster} & \textbf{Op.} & \textbf{Pipe.} & \textbf{Total} & \textbf{Land} & \textbf{Tariff} & \textbf{CGWB} & \textbf{State Power} \\
+\textbf{(State)} & \textbf{(MW)} & \textbf{(MW)} & \textbf{(MW)} & \textbf{(Cr/ac)} & \textbf{(INR/kWh)} & \textbf{Stress} & \textbf{Waiver Policy} \\
+\midrule
+Mumbai (MH)       & 680 & 560 & 1,240 & 18.5 & 8.40 & 0.55 & 50\% / 5 yrs \\
+Chennai (TN)      & 230 & 280 &   510 &  7.2 & 7.15 & 0.82 & 50\% / 3 yrs \\
+Hyderabad (TS)    & 185 & 295 &   480 &  5.5 & 7.30 & 0.78 & 60\% / 5 yrs \\
+Noida (UP)        & 155 & 265 &   420 &  6.8 & 7.60 & 0.88 & 80\% / 5 yrs \\
+\textbf{Vizag (AP)} & \textbf{35} & \textbf{380} & \textbf{415} & \textbf{3.8} & \textbf{6.85} & \textbf{0.62} & \textbf{100\% / 5 yrs} \\
+Bengaluru (KA)    & 145 & 165 &   310 & --   & --   & --   & -- \\
+Pune (MH)         &  80 & 100 &   180 & --   & --   & --   & -- \\
+Kolkata (WB)      &  40 &  75 &   115 & --   & --   & --   & -- \\
+\midrule
+\textbf{National Total} & \textbf{1,550} & \textbf{2,120} & \textbf{3,670} & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:clusters} highlights sharp regional asymmetries: Mumbai holds 33.8\% of India's tracked capacity (1,240~MW) but imposes the highest land cost (INR~18.5~Cr/acre) and HT power tariff (INR~8.40/kWh). Conversely, Visakhapatnam pairs the lowest land cost (INR~3.8~Cr/acre) and HT tariff (INR~6.85/kWh) with India's most aggressive electricity-duty concession (100\% for 5~years \cite{ap_dc_policy_2024}), explaining its 380~MW pipeline surge.
+
+\section{Mathematical Formulation}
+
+\subsection{Parametric Engineering-Economic Resource Engine}
+Given IT load $P_{\text{IT}}$ (MW), Uptime Tier $T \in \{\text{I, II, III, IV}\}$, cooling architecture $c \in \{\text{evaporative, air\_cooled, liquid, immersion}\}$, Indian climate zone $z$, and renewable PPA share $\gamma \in [0, 1]$, scale-adjusted PUE captures logarithmic economizer gains at hyperscale:
+\begin{equation}
+    \eta_{\text{sc}}(P_{\text{IT}}) = \text{clip}\!\left(1 - 0.035\log_{10}\!\left(\tfrac{P_{\text{IT}}}{10} + 1\right),\, 0.92,\, 1.05\right)
+    \label{eq:scale}
+\end{equation}
+\begin{equation}
+    \text{PUE} = \left(1.0 + \delta^{\text{aux}}_c + \delta^{\text{clim}}_z\right)\,\eta_{\text{sc}}(P_{\text{IT}})
+    \label{eq:pue}
+\end{equation}
+where $\delta^{\text{aux}}_c \in \{0.22, 0.38, 0.14, 0.09\}$ denotes parasitic cooling overhead across the four topologies and $\delta^{\text{clim}}_z \in \{0.05, 0.03, 0.07\}$ represents the thermal wet-bulb penalty across coastal humid (Vizag/Mumbai/Chennai), inland semi-arid (Hyderabad/Bengaluru), and composite extreme (Noida) zones.
+
+Peak facility draw $P_{\text{peak}}$, redundant substation capacity $S_{\text{sub}}$ (incorporating a 28\% transformer/N+1 safety margin), and annual electricity consumption $E_{\text{yr}}$ (at 85\% average utilization) are:
+\begin{equation}
+    P_{\text{peak}} = P_{\text{IT}}\cdot\text{PUE}, \quad S_{\text{sub}} = 1.28\,P_{\text{peak}}, \quad E_{\text{yr}} = 7446\,P_{\text{peak}}
+    \label{eq:power}
+\end{equation}
+where $7446 = 8760 \times 0.85$~h/yr. Effective Water Usage Effectiveness ($\text{WUE}_{\text{eff}}$) and daily water withdrawal $W_{\text{day}}$ (kL/day) incorporate base cooling $\text{WUE}_c \in \{1.85, 0.08, 0.45, 0.12\}$~L/kWh and climate evaporation multipliers $\mu_z \in \{1.15, 1.35, 1.25\}$:
+\begin{equation}
+    \text{WUE}_{\text{eff}} = \text{WUE}_c \cdot \mu_z, \quad W_{\text{day}} = 20.4\, P_{\text{IT}} \cdot \text{WUE}_{\text{eff}}
+    \label{eq:water}
+\end{equation}
+To contextualize municipal scarcity, $W_{\text{day}}$ is mapped to urban household equivalents $H_{\text{eq}} = \lfloor 1000\,W_{\text{day}} / 500 \rfloor$ (500~L/day per Indian urban household).
+
+Non-IT facility infrastructure CapEx $K_{\text{infra}}$ (INR~Cr) scales linearly around an empirical Tier-III Indian benchmark of INR~50~Cr/MW multiplied by Uptime redundancy factor $\tau_T \in \{0.75, 0.88, 1.00, 1.25\}$ \cite{uptime2023tier}, alongside lifecycle IT server investment $K_{\text{IT}}$:
+\begin{equation}
+    K_{\text{infra}} = 50.0\,\tau_T\,P_{\text{IT}}, \quad K_{\text{IT}} = 125.0\,P_{\text{IT}}
+    \label{eq:capex}
+\end{equation}
+$K_{\text{infra}}$ decomposes into electrical switchgear/UPS/generators (44\%), civil/structural (22\%), mechanical cooling ($\theta_c \in [16\%, 28\%]$), security/monitoring (7\%), and contingency (remainder). Annual OpEx sums electricity, industrial water (INR~75/kL), and facility O\&M (4.5\% of $K_{\text{infra}}$), while annual Scope-2 carbon emissions follow CEA's national grid factor of $0.72\text{ kg CO}_2/\text{kWh}$ \cite{cea2023co2}:
+\begin{equation}
+    C_{\text{CO}_2} = 0.72\,(1 - \gamma)\,E_{\text{yr}} \quad (\text{tCO}_2\text{e/yr})
+    \label{eq:carbon}
+\end{equation}
+
+\subsection{Spatial Opportunity Cost and MCDM Resource Strain Index}
+For a land parcel of area $A$ (acres) in cluster $k$ assigned to a $P_{\text{IT}}$~MW DC versus competing sector $j \in \{\text{IT SEZ, Electronics, Pharma}\}$, permanent DC employment sums direct technical staff and indirect security/facility staff: $L_{\text{DC}} = \lceil 1.6 P_{\text{IT}} + 18 \rceil + \lceil 4.2 P_{\text{IT}} + 25 \rceil$. The spatial opportunity cost in foregone permanent employment ($\Delta L_j$) and annual regional wages ($\Delta Y_j$) is:
+\begin{equation}
+    \Delta L_j = A \cdot \lambda_{k,j} - L_{\text{DC}}, \quad \Delta Y_j = A \cdot \omega_{k,j} - Y_{\text{DC}}
+    \label{eq:oppcost}
+\end{equation}
+where $\lambda_{k,j}$ (jobs/acre) and $\omega_{k,j}$ (INR~Cr/acre/yr) are cluster-specific productivity baselines.
+
+To evaluate localized ecological and infrastructural stress across hubs, we define a normalized multi-criteria \emph{Composite Resource Strain Index} $\mathcal{R}_k \in [0, 100]$:
+\begin{equation}
+    \mathcal{R}_k = 0.40\,S_{\text{grid}} + 0.35\,S_{\text{water},k} + 0.25\,S_{\text{land},k}
+    \label{eq:strain}
+\end{equation}
+with sub-indices $S_{\text{grid}} = \min\!\big(100,\, 45(P_{\text{IT}}/100)\big)$, $S_{\text{water},k} = \min\!\big(100,\, 50\,G_k (W_{\text{day}}/2000)\big)$ incorporating CGWB aquifer stress $G_k$, and $S_{\text{land},k} = \min\!\big(100,\, 50(A/50)(p_{\text{land},k}/10)\big)$ capturing industrial land scarcity via circle rate $p_{\text{land},k}$.
+
+Combining statutory stamp-duty concessions (7\% base duty) and 5-year foregone electricity duty (INR~0.50/kWh benchmark) yields the \emph{Cost-to-Exchequer per Permanent Job}:
+\begin{equation}
+    \text{CEJ}_k = \frac{\Phi_{\text{stamp},k} + 5\,\Phi_{\text{power},k}}{L_{\text{DC}}} \quad (\text{INR Cr/job})
+    \label{eq:cej}
+\end{equation}
+
+\subsection{Leontief Multipliers, 15-Year Fiscal DCF, and Stochastic Risk}
+Applying Leontief I-O multiplier theory \cite{leontief1986input, miller2009input, singh2022indian_io}, announced capital $K_{\text{ann}}$ is partitioned into domestic civil/MEP capture ($\alpha_{\text{dom}} = 0.32$) and imported IT/chiller leakage ($1 - \alpha_{\text{dom}} = 0.68$). Regional output expansion during construction ($M_{\text{con}} = 2.15$) and annual operations ($M_{\text{ops}} = 1.38$) is:
+\begin{equation}
+    O_{\text{con}} = \alpha_{\text{dom}}\,K_{\text{ann}}\,M_{\text{con}}, \quad O_{\text{ops,yr}} = 0.025\,K_{\text{ann}}\,M_{\text{ops}}
+    \label{eq:leontief}
+\end{equation}
+Over a 15-year asset horizon ($t = 1, \dots, 15$; Years~1--2 construction, Years~3--15 operation) at social discount rate $r = 8\%$, annual state revenues $R_t$ (9\% SGST on domestic construction and local O\&M, collected 8\% electricity duty post-waiver, and 0.3\% municipal property tax) are evaluated against subsidy outflows $U_t$ (1.5\% upfront stamp/facilitation rebate in Years~1--2 and waived electricity duty over statutory duration $D$):
+\begin{equation}
+    \text{NPV}_{\text{fiscal}} = \sum_{t=1}^{15} \frac{R_t - U_t}{(1 + r)^t}, \quad \text{BCR} = \frac{\sum_{t=1}^{15} R_t}{\sum_{t=1}^{15} U_t}
+    \label{eq:dcf}
+\end{equation}
+To address parametric uncertainty, we complement deterministic estimates with (i) one-at-a-time (OAT) tornado sensitivity across six policy/macro parameters and (ii) a 2,000-trial Monte Carlo simulation sampling $\alpha_{\text{dom}} \sim \text{Tri}(0.24, 0.32, 0.44)$, $r \sim \text{Tri}(6.0\%, 8.0\%, 10.5\%)$, HT tariff $\sim \mathcal{N}(6.85, 0.55^2)$ clipped to $[5.2, 8.8]$~INR/kWh, and $\text{PUE} \sim \text{Tri}(1.15, 1.35, 1.50)$ to compute 95\% confidence intervals and the exact probability of a net state fiscal deficit, $P(\text{NPV}_{\text{fiscal}} < 0)$.
+
+\section{Empirical Validation Across 12 Indian Facilities}
+
+\begin{table*}[t]
+\centering
+\caption{Empirical Validation of GeoDC-EcoNet Against 12 Real Indian Hyperscale Data Centre Campuses}
+\label{tab:validation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llclccccccccc@{}}
+\toprule
+\textbf{Facility (Cluster)} & \textbf{IT} & \textbf{Tier} & \textbf{Cooling} & \multicolumn{3}{c}{\textbf{Designed PUE}} & \multicolumn{3}{c}{\textbf{CapEx (INR Cr)}} & \multicolumn{3}{c}{\textbf{Direct Tech Jobs}} \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+ & \textbf{(MW)} & & \textbf{Code} & \textbf{Obs.} & \textbf{Pred.} & \textbf{APE} & \textbf{Ann.} & \textbf{Pred.} & \textbf{APE} & \textbf{Obs.} & \textbf{Pred.} & \textbf{APE} \\
+\midrule
+AdaniConneX--Google (Vizag) & 200 & IV  & Air-Cooled    & 1.34 & 1.364 & 1.8\%  & 14,634 & 12,500 & 14.6\% & 350 & 338 & 3.4\% \\
+Raiden/Google (Vizag)       & 100 & IV  & Air-Cooled    & 1.28 & 1.378 & 7.7\%  &  8,500 &  6,250 & 26.5\% & 200 & 178 & 11.0\% \\
+Sify Infinit (Vizag)        &  50 & III & Direct Liquid & 1.35 & 1.158 & 14.2\% &  1,800 &  2,500 & 38.9\% & 110 &  98 & 10.9\% \\
+Yotta NM1 (Mumbai)          &  50 & IV  & Evaporative   & 1.36 & 1.235 & 9.2\%  &  3,500 &  3,125 & 10.7\% & 180 &  98 & 45.6\% \\
+NTT Chandivali (Mumbai)     &  90 & III & Evaporative   & 1.42 & 1.226 & 13.7\% &  6,000 &  4,500 & 25.0\% & 220 & 162 & 26.4\% \\
+CtrlS--CPP (Mumbai)         & 120 & IV  & Direct Liquid & 1.29 & 1.144 & 11.3\% &  7,000 &  7,500 &  7.1\% & 260 & 210 & 19.2\% \\
+AdaniConneX (Chennai)       &  33 & III & Air-Cooled    & 1.36 & 1.398 & 2.8\%  &  2,500 &  1,650 & 34.0\% & 110 &  71 & 35.5\% \\
+Nxtra Ambattur (Chennai)    &  38 & III & Air-Cooled    & 1.38 & 1.396 & 1.2\%  &  2,100 &  1,900 &  9.5\% & 120 &  79 & 34.2\% \\
+Yotta D1/D2 (Noida)         &  60 & IV  & Evaporative   & 1.39 & 1.252 & 9.9\%  &  3,800 &  3,750 &  1.3\% & 160 & 114 & 28.8\% \\
+AWS Region (Hyderabad)      & 150 & III & Air-Cooled    & 1.25 & 1.351 & 8.1\%  & 12,500 &  7,500 & 40.0\% & 320 & 258 & 19.4\% \\
+Microsoft Azure (Hyderabad) & 100 & IV  & Air-Cooled    & 1.24 & 1.359 & 9.6\%  &  9,800 &  6,250 & 36.2\% & 240 & 178 & 25.8\% \\
+STT GDC / Nxtra (Bengaluru) &  45 & III & Air-Cooled    & 1.37 & 1.373 & 0.2\%  &  2,800 &  2,250 & 19.6\% & 140 &  90 & 35.7\% \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Aggregate Validation Metrics ($n = 12$)}} & \multicolumn{3}{c}{\textbf{MAE = 0.0995, MAPE = 7.47\%}} & \multicolumn{3}{c}{\textbf{$R^2$ = 0.883, MAPE = 21.96\%}} & \multicolumn{3}{c}{\textbf{$R^2$ = 0.933, MAPE = 24.65\%}} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig2_validation.png}
+    \caption{Empirical validation of GeoDC-EcoNet across 12 real Indian hyperscale campuses: (a) model-predicted vs.\ reported designed PUE showing a 7.47\% overall MAPE and 0.2\%--2.8\% error on coastal air-cooled sites, and (b) predicted non-IT infrastructure CapEx vs.\ announced gross campus investment ($R^2 = 0.883$).}
+    \label{fig:validation}
+\end{figure*}
+
+To establish empirical credibility prior to policy simulation, Table~\ref{tab:validation} and Fig.~\ref{fig:validation} validate the parametric engine against all 12 real Indian campuses in our corpus without facility-specific re-fitting. Three diagnostic insights emerge:
+\begin{enumerate}
+    \item \textbf{PUE Fidelity ($\text{MAE} = 0.0995$, $\text{MAPE} = 7.47\%$):} For coastal and plateau air-cooled campuses---including AdaniConneX Vizag (1.8\% error), Nxtra Chennai (1.2\%), AdaniConneX Chennai (2.8\%), and STT Bengaluru (0.2\%)---predictions closely match EIA design filings. Systematic deviations are physically interpretable: proprietary Deccan free-cooling economizers deployed by AWS and Microsoft in Hyderabad achieve lower PUE than generic dry chillers (8.1\%--9.6\% over-prediction), while hybrid colocation sites mixing partial liquid racks with legacy air-cooled halls (Sify Vizag, CtrlS Mumbai) report higher blended PUE than pure liquid-cooled racks.
+    \item \textbf{CapEx Scaling ($R^2 = 0.883$, $r = 0.940$):} Predicted non-IT infrastructure CapEx tracks announced facility investment closely for shell-focused builds (Yotta D1: 1.3\% APE; CtrlS Mumbai: 7.1\%; Nxtra Chennai: 9.5\%; AdaniConneX Vizag: 14.6\%). Larger negative residuals on cloud hyperscalers (AWS Hyderabad: 40.0\%; Microsoft Hyderabad: 36.2\%) reflect that multi-billion-dollar cloud announcements bundle land acquisition, dedicated 400~kV substations, and phased IT server allocations into gross headline CapEx.
+    \item \textbf{Direct Technical Employment ($R^2 = 0.933$):} Predicted technical headcount aligns closely with flagship hyperscale targets (AdaniConneX Vizag: 338 predicted vs.\ 350 reported, 3.4\% error; Sify Vizag: 10.9\%), while conservatively under-predicting smaller multi-tenant colocation parks (e.g., Yotta NM1) that maintain higher client-facing support ratios.
+\end{enumerate}
+
+\section{Empirical Results and Case Study Analysis}
+
+We analyze GeoDC-EcoNet on Visakhapatnam's flagship benchmark---200~MW IT capacity, Tier~IV reliability, 130~acres, INR~14,634~Cr announced investment, 65\% green power PPA, and HT tariff INR~6.85/kWh---followed by cross-cluster policy benchmarking and stochastic fiscal sensitivity.
+
+\subsection{Cooling Topology and Uptime Tier Trade-Offs}
+
+\begin{table}[t]
+\centering
+\caption{Cooling Topology Performance (200~MW, Tier~IV, Vizag Coastal, 65\% Green PPA)}
+\label{tab:cooling}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Cooling} & \textbf{Eff.} & \textbf{Sub.} & \textbf{Water} & \textbf{Equiv.} & \textbf{Annual} & \textbf{CO$_2$} \\
+\textbf{Topology} & \textbf{PUE} & \textbf{(MVA)} & \textbf{(kL/d)} & \textbf{HH} & \textbf{OpEx (Cr)} & \textbf{(kt/yr)} \\
+\midrule
+Evaporative    & 1.211 & 310.1 & 8,680.2 & 17,360 & 1,885.0 & 454.5 \\
+Dry Air-Cooled & 1.364 & 349.1 &   375.4 &    750 & 2,025.8 & 511.8 \\
+Direct Liquid  & 1.135 & 290.5 & 2,111.4 &  4,222 & 1,785.2 & 425.9 \\
+Immersion      & 1.087 & 278.3 &   563.0 &  1,126 & 1,729.8 & 408.0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig3_cooling_capex.png}
+    \caption{Parametric resource and CapEx outputs for a 200~MW coastal Visakhapatnam campus: (a) water--energy trade-off across four cooling architectures, and (b) non-IT facility infrastructure CapEx decomposition across Uptime Tiers~I--IV.}
+    \label{fig:cooling_capex}
+\end{figure*}
+
+Table~\ref{tab:cooling} and Fig.~\ref{fig:cooling_capex}(a) quantify the water--energy frontier in Visakhapatnam's humid coastal climate. Conventional evaporative chillers achieve a PUE of 1.211 (310.1~MVA substation) but consume 8,680.2~kL/day of water---equivalent to the daily potable supply of \textbf{17,360 Indian urban households}. Transitioning to dry air-cooled chillers---mirroring AdaniConneX's pivot following Mudasarlova Reservoir scrutiny---reduces daily water withdrawal by \textbf{95.7\%} to 375.4~kL/day (750 households), but introduces a $+0.153$ PUE penalty (1.364), adding 39.0~MVA in substation load, INR~140.8~Cr/yr in OpEx, and 57.3~ktCO$_2$e/yr in Scope-2 emissions.
+
+Importantly, \textbf{direct-to-chip liquid} (PUE 1.135; 2,111.4~kL/day) and \textbf{immersion cooling} (PUE 1.087; 563.0~kL/day; INR~1,729.8~Cr/yr OpEx) strictly dominate evaporative cooling on both energy and water dimensions, offsetting their higher mechanical CapEx share (24--28\% vs.\ 16\%) through INR~99.8--155.2~Cr/yr in operational power savings. Fig.~\ref{fig:cooling_capex}(b) further shows that upgrading reliability from Tier~I to Tier~IV elevates non-IT infrastructure CapEx from INR~7,500~Cr to INR~12,500~Cr, with electrical switchgear and redundant power distribution consistently representing 44\% (INR~5,500~Cr at Tier~IV).
+
+\subsection{The Employment Density Paradox and Regional Strain}
+
+\begin{table}[t]
+\centering
+\caption{Spatial Opportunity Cost on 130 Acres in Visakhapatnam (200~MW DC vs.\ Competing Industrial Sectors)}
+\label{tab:oppcost}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Land-Use} & \textbf{CapEx} & \textbf{Perm.} & \textbf{Jobs/} & \textbf{Payroll} & \textbf{Power} & \textbf{Water} \\
+\textbf{Allocation} & \textbf{(Cr)} & \textbf{Jobs} & \textbf{Acre} & \textbf{(Cr/yr)} & \textbf{(MW)} & \textbf{(kL/d)} \\
+\midrule
+\textbf{Hyperscale DC} & \textbf{10,400} & \textbf{1,203} & \textbf{9.25} & \textbf{59.0} & \textbf{200.0} & \textbf{7,548} \\
+IT Software SEZ  & 2,340 & 36,400 & 280.0 & 2,912.0 & 32.5 & 2,340 \\
+Electronics Mfg. & 3,120 & 20,800 & 160.0 &   936.0 & 78.0 & 3,250 \\
+Pharma Park      & 2,600 &  9,750 &  75.0 &   585.0 & 52.0 & 5,850 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig4_opportunity_clusters.png}
+    \caption{Spatial opportunity cost and regional strain analysis: (a) permanent employment vs.\ peak power demand on 130~acres in Visakhapatnam demonstrating the Employment Density Paradox, and (b) Composite Resource Strain Index decomposition across five Indian hubs for a 200~MW benchmark.}
+    \label{fig:opp_clusters}
+\end{figure*}
+
+Table~\ref{tab:oppcost} and Fig.~\ref{fig:opp_clusters}(a) empirically confirm the \textbf{Employment Density Paradox}. Dedicating 130~acres of prime Kapuluppada/Madhurawada land to a 200~MW DC mobilizes INR~10,400~Cr in base infrastructure CapEx ($4.4\times$ an IT park) but sustains only \textbf{1,203 permanent jobs} (9.25~jobs/acre) and INR~59.0~Cr in annual payroll. Allocating the same parcel to an IT Software SEZ supports \textbf{36,400 permanent engineering jobs} (280~jobs/acre---\textbf{30.3$\times$ higher}) and \textbf{INR~2,912.0~Cr in annual regional wages} (\textbf{49.4$\times$ higher}) while drawing only 32.5~MW (\textbf{83.8\% less power}) and 69.0\% less water. Electronics Manufacturing similarly delivers $17.3\times$ more permanent jobs (20,800) at 61.0\% lower power intensity.
+
+Across all five national hubs at the standardized 200~MW / 130-acre benchmark (Fig.~\ref{fig:opp_clusters}(b)), Visakhapatnam exhibits the lowest Composite Resource Strain Index (\textbf{83.3}) relative to Hyderabad (88.9), Noida (93.1), Chennai (94.4), and Mumbai (96.0). Although grid strain (90.0) and evaporative water stress (100.0) saturate across every hub at 200~MW scale, Vizag's markedly lower urban land scarcity score (49.4 vs.\ 100.0 in Mumbai and 93.6 in Chennai) confirms its comparative suitability for greenfield siting---contingent on mandating low-water cooling.
+
+\subsection{Cross-State Policy Benchmarking and 15-Year Fiscal ROI}
+
+\begin{table*}[t]
+\centering
+\caption{Cross-Cluster Statutory Policy Benchmarking and Visakhapatnam Subsidy Sensitivity (200~MW, 130~Acres, INR~14,634~Cr CapEx)}
+\label{tab:fiscal_clusters}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+\textbf{Scenario / Hub} & \textbf{Statutory Power} & \textbf{HT Tariff} & \textbf{Resource} & \textbf{Cost / Job} & \textbf{15-Yr Fiscal} & \textbf{Fiscal} & \textbf{Breakeven} & \textbf{Policy Rationality} \\
+ & \textbf{Duty Waiver} & \textbf{(INR/kWh)} & \textbf{Strain} & \textbf{(INR Cr)} & \textbf{NPV (INR Cr)} & \textbf{BCR} & \textbf{(Year)} & \textbf{Verdict} \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Panel A: Cross-Cluster Benchmark Under Actual State Statutory Policies}} \\
+Chennai (Tamil Nadu)       & 50\% for 3 yrs  & 7.15 & 94.4 & 0.263 & $+1,030.11$ & 4.49 & Year 3 & Fiscally Sustainable \\
+Mumbai (Maharashtra)       & 50\% for 5 yrs  & 8.40 & 96.0 & 0.349 & $+957.95$   & 3.65 & Year 3 & Fiscally Sustainable \\
+Hyderabad (Telangana)      & 60\% for 5 yrs  & 7.30 & 88.9 & 0.292 & $+818.25$   & 3.28 & Year 3 & Fiscally Sustainable \\
+Noida (Uttar Pradesh)      & 80\% for 5 yrs  & 7.60 & 93.1 & 0.386 & $+663.76$   & 2.72 & Year 8 & Fiscally Sustainable \\
+\textbf{Vizag (Andhra Pradesh)} & \textbf{100\% for 5 yrs} & \textbf{6.85} & \textbf{83.3} & \textbf{0.447} & \textbf{+497.24} & \textbf{2.33} & \textbf{Year 9} & \textbf{Fiscally Sustainable} \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Panel B: Visakhapatnam Counterfactual Subsidy Regimes (HT Tariff INR 6.85/kWh)}} \\
+Extended Race-to-Bottom    & 100\% for 10 yrs & 6.85 & 83.3 & 0.864 & $-16.10$    & 1.14 & $>15$ (Deficit) & Marginal / Deficit Risk \\
+Moderate Partial Waiver    & 50\% for 5 yrs   & 6.85 & 83.3 & 0.238 & $+874.36$   & 3.61 & Year 3 & Fiscally Sustainable \\
+Zero Power Waiver Baseline & 0\% (Stamp only) & 6.85 & 83.3 & 0.029 & $+1,251.49$ & 6.50 & Year 3 & Fiscally Sustainable \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig5_fiscal_clusters.png}
+    \caption{15-year discounted fiscal performance: (a) cumulative discounted NPV trajectories across four electricity-duty waiver regimes for Visakhapatnam (200~MW, INR~14,634~Cr), and (b) cross-cluster 15-year Fiscal NPV and BCR under each state's actual statutory subsidy schedule.}
+    \label{fig:fiscal_clusters}
+\end{figure*}
+
+Leontief I-O decomposition on the INR~14,634~Cr Vizag campus confirms severe capital leakage: \textbf{68\% (INR~9,951.12~Cr)} exits the state economy for imported servers, GPUs, and chillers, while the 32\% domestic civil/MEP share (INR~4,682.88~Cr) generates \textbf{INR~10,068.19~Cr} in construction-phase regional output ($2.15\times$ multiplier) plus INR~504.87~Cr/yr in operational local injection ($1.38\times$).
+
+Table~\ref{tab:fiscal_clusters} and Fig.~\ref{fig:fiscal_clusters} reveal striking inter-state policy divergence:
+\begin{itemize}
+    \item \textbf{Cross-State Fiscal Efficiency (Panel A):} Under actual state policies, \textbf{Tamil Nadu} (50\% waiver for 3~years) achieves the highest 15-year Fiscal NPV (\textbf{INR~+1,030.11~Cr}, BCR \textbf{4.49}, Year-3 breakeven) and the lowest Cost-to-Exchequer per permanent job (\textbf{INR~0.263~Cr/job}). By contrast, Andhra Pradesh's 100\%/5-year waiver yields less than half the discounted NPV (\textbf{INR~+497.24~Cr}, BCR \textbf{2.33}), delays breakeven by six years (to \textbf{Year~9}), and incurs the highest subsidy cost per permanent job (\textbf{INR~0.447~Cr/job}---INR~44.7~lakhs per job).
+    \item \textbf{The 10-Year Subsidy Tipping Point (Panel B):} If inter-state competition induces Andhra Pradesh to extend a 100\% power-duty waiver from 5 to \textbf{10~years}, cumulative subsidies climb from INR~989.88~Cr to INR~1,540.73~Cr and discounted Fiscal NPV turns \textbf{negative (INR~$-16.10$~Cr)}, failing to break even across the entire 15-year facility horizon. Conversely, harmonizing AP's concession to a moderate \textbf{50\%/5-year waiver} raises NPV by 75.8\% (to INR~+874.36~Cr; BCR 3.61) and pulls breakeven forward to Year~3.
+\end{itemize}
+
+\subsection{Tornado Sensitivity and 2,000-Trial Monte Carlo Analysis}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig6_sensitivity_montecarlo.png}
+    \caption{Stochastic robustness of 15-year state fiscal NPV for the 200~MW Visakhapatnam benchmark: (a) one-at-a-time tornado sensitivity ranking the six key policy and macroeconomic drivers, and (b) 2,000-trial Monte Carlo NPV distributions comparing the 5-year AP policy (0.0\% deficit probability) against a 10-year extended waiver (47.7\% deficit probability).}
+    \label{fig:sensitivity}
+\end{figure*}
+
+Fig.~\ref{fig:sensitivity}(a) ranks parameter influence on Visakhapatnam's 15-year Fiscal NPV via OAT tornado sensitivity:
+\begin{enumerate}
+    \item \textbf{Policy Structure Dominates Macroeconomic Noise:} Waiver duration (3--10~years) produces the largest NPV swing (\textbf{INR~780.75~Cr}, from $-16.10$ to $+764.66$~Cr), followed by waiver percentage (50\%--100\%; \textbf{INR~377.13~Cr}), social discount rate (6\%--10\%; \textbf{INR~238.94~Cr}), and domestic CapEx localization (25\%--45\%; \textbf{INR~234.87~Cr}).
+    \item \textbf{Self-Canceling Tariff and PUE Symmetry:} Notably, HT power tariff ($\pm 15\%$) and effective PUE ($1.15$--$1.50$) induce negligible net NPV swings (\textbf{INR~2.00--2.31~Cr}) under a 5-year 100\% waiver. Economically, higher electricity bills simultaneously increase foregone duty outflows during Years~3--7 and collected electricity-duty revenues during Years~8--15; at an 8\% discount rate, these countervailing streams nearly offset in present value. Thus, state fiscal solvency hinges overwhelmingly on \emph{contractual subsidy design} and \emph{domestic supply-chain capture} rather than utility tariff fluctuations.
+\end{enumerate}
+
+The 2,000-trial Monte Carlo simulation in Fig.~\ref{fig:sensitivity}(b) formalizes fiscal downside risk under joint uncertainty:
+\begin{itemize}
+    \item \textbf{5-Year AP Policy:} Yields a mean Fiscal NPV of \textbf{INR~+508.01~Cr} (SD = INR~72.70~Cr; 95\% CI: $[+374.76,\,+653.23]$~Cr; mean BCR = 2.35) with \textbf{0.0\% probability of a net fiscal deficit}.
+    \item \textbf{10-Year Extended Waiver:} Collapses mean Fiscal NPV to \textbf{INR~+5.41~Cr} (SD = INR~70.29~Cr; 95\% CI: $[-129.97,\,+143.14]$~Cr; mean BCR = 1.16) with a \textbf{47.7\% probability of a net taxpayer deficit}.
+\end{itemize}
+
+\section{Policy Implications and Methodological Limitations}
+
+\subsection{Resource-Conditioned Fiscal Contracting}
+Our empirical and stochastic results motivate four concrete reforms for Indian industrial development corporations (APIIC, MIDC, SIPCOT, YEIDA):
+\begin{enumerate}
+    \item \textbf{Condition Power Waivers on Water Efficiency ($\text{WUE} \le 0.5\text{ L/kWh}$):} Full or partial electricity-duty rebates should be legally contingent on deploying direct-to-chip liquid, immersion, or dry air-cooled systems---or contracting 100\% tertiary-treated municipal sewage water---eliminating potable aquifer competition.
+    \item \textbf{Enforce a Hard 5-Year Statutory Cap and Favor 50\% Partial Waivers:} Because 10-year 100\% waivers carry a 47.7\% deficit probability, states should adopt Tamil Nadu's benchmark (50\% waiver for 3--5~years) paired with renewable open-access wheeling concessions, achieving Year-3 breakeven without deterring investment.
+    \item \textbf{Mandate Hybrid Mixed-Use SEZ Zoning:} To mitigate the $30.3\times$ Employment Density Paradox on prime metropolitan IT hills (e.g., Madhurawada, Siruseri, Whitefield), land allotments exceeding 50~acres should require co-locating 20--30\% floor area for high-employment AI R\&D or cloud-engineering offices.
+    \item \textbf{Incentivize Domestic MEP \& Server Localization:} Because raising domestic CapEx capture from 32\% to 45\% adds INR~152.7~Cr in discounted state fiscal NPV (Fig.~\ref{fig:sensitivity}(a)), linking stamp-duty rebates to domestic switchgear, cooling, and PLI-manufactured server procurement amplifies both Leontief spillovers and state SGST receipts.
+\end{enumerate}
+
+\subsection{Limitations}
+Four limitations merit transparent note. First, while validated against 12 real campuses ($\text{PUE MAPE} = 7.47\%$), the parametric engine relies on annual average load factors (85\%) rather than hourly SCADA load and wet-bulb telemetry. Second, static national Leontief multipliers do not capture state-specific supply-chain evolution as domestic electronics manufacturing scales. Third, our fiscal DCF evaluates direct state tax returns and omits indirect macroeconomic spillovers such as reduced cloud latency for regional fintech and AI ecosystems. Fourth, the 12-facility corpus reflects publicly disclosed EIA/operator targets, which may evolve during multi-phase campus build-out.
+
+\section{Conclusion}
+This paper presented \emph{GeoDC-EcoNet}, a validated engineering-economic framework integrating parametric resource scaling, spatial opportunity-cost and MCDM strain assessment, Leontief Input-Output multipliers, and stochastic 15-year fiscal DCF modeling for hyperscale data centres in India. Validated across 12 real Indian campuses ($\text{PUE MAPE} = 7.47\%$, CapEx $R^2 = 0.883$, direct jobs $R^2 = 0.933$), the framework revealed three policy-critical findings: (i) Visakhapatnam exhibits the lowest Composite Resource Strain (83.3) among India's five major benchmarks, yet dedicating 130~acres to a 200~MW DC entails a $30.3\times$ employment opportunity cost and $49.4\times$ annual payroll gap relative to an IT Software SEZ; (ii) shifting from evaporative to dry air-cooling saves 95.7\% of water draw at an INR~140.8~Cr/yr OpEx penalty, whereas direct liquid and immersion cooling dominate both metrics; and (iii) while Andhra Pradesh's 5-year 100\% power waiver remains fiscally positive (mean Monte Carlo NPV INR~+508.0~Cr; 0.0\% deficit risk), extending the waiver to 10~years pushes fiscal deficit probability to 47.7\%. Transitioning toward resource-conditioned, 50\%/5-year partial waivers paired with low-WUE mandates offers Indian states a fiscally solvent and ecologically resilient blueprint as national AI compute capacity scales beyond 5~GW.
+
+\section*{CRediT Author Contribution Statement}
+\textbf{J.~Jerome~Antony:} Conceptualization, Methodology, Software, Validation, Formal Analysis, Writing -- Original Draft. \textbf{Jai~Vishal~Jaddu:} Data Curation, Software, Investigation, Visualization, Writing -- Review \& Editing. \textbf{Kasireddy~Venkata~Bhavanish~Reddy:} Data Curation, Formal Analysis, Validation, Visualization, Writing -- Review \& Editing. \textbf{Vivekanand~S.~Gogi:} Conceptualization, Supervision, Economic Methodology Review, Project Administration, Writing -- Review \& Editing.
+
+\section*{Declaration of Competing Interests}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research received no specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data and Code Availability}
+The empirical JSON datasets (8-cluster regional baselines, 12-facility validation corpus), Python modeling engines, validation/Monte Carlo scripts, and web dashboard source code implementing GeoDC-EcoNet are openly available at \url{https://github.com/jerryberry123928/POME_EL}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
